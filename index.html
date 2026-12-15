@@ -43,6 +43,10 @@ p{font-weight:400;line-height:1.5}
 .bang{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid #7fb2d9;color:#9fc0da;font-size:13px;font-weight:700;flex:none}.bang.cu{border-color:#ffb300;color:#ffb300}button.i{font-weight:700}button.i.cu{border-color:#ffb300;color:#ffb300}
 .op.empty{min-height:30px;opacity:.35;font-weight:400;background:none;border:1px dashed #4d7593}
 .pi{background:#0f283f;border-radius:10px;padding:8px 10px;margin:3px 0 6px;font-weight:400;font-size:12px;line-height:1.55}.pi .ef{display:block;margin-top:4px}
+.st .br{display:flex;overflow:hidden}.st .br i{background:#fff;border-radius:0}.st .br i.g{background:#43d66a}.st .br i.r{background:#ff5a52}
+.st b.g{color:#7be08b}.st b.r{color:#ff8a80}.st b small{display:inline;margin-left:3px;color:inherit;font-size:10px}
+.cmp .st{margin-top:2px;font-size:12px;line-height:1.3;grid-template-columns:96px 1fr 70px;font-weight:400}
+.stk{position:sticky;top:-14px;z-index:2;background:#0d2236;padding:8px 0;border-bottom:1px solid #4d7593}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="p"><div id="tx" style="white-space:pre-line"></div><div class="bl" id="fl"></div><div class="br"><i id="fb"></i></div></div>
@@ -384,6 +388,17 @@ function separate(){const A=ships.filter(s=>!s.sink);
   if(bd<=0)continue;
   const wa=a==me?0:b==me?1:.5,wb=a==me?1:b==me?0:.5;
   a.x-=nx*bd*wa;a.y-=ny*bd*wa;b.x+=nx*bd*wb;b.y+=ny*bd*wb}}
+// Bảng so sánh: trắng = tiêu chuẩn, xanh = lợi hơn, đỏ = thiệt hơn (low: số càng thấp càng tốt)
+function bar(n,b,c,max,u='',low){b=Math.round(b);c=Math.round(c);const d=c-b,m=Math.max(max,b,c)||1,k=!d?'':(d>0)!=!!low?'g':'r';
+ return`<div class="st"><span>${n}</span><div class="br"><i style="width:${Math.min(b,c)/m*100}%"></i>${d?`<i class="${k}" style="width:${Math.abs(d)/m*100}%"></i>`:''}</div><b class="${k}">${c}${u}${d?`<small>${d>0?'+':''}${d}</small>`:''}</b></div>`}
+function planeBars(k,cf){const M=PM(k,cf),S=PM(k,STDCF),P=PL[k],ld=M.ld|0,hp=P.hp*(1+.25*up.air),cost=l=>(FUEL[k]*(k=='s'&&l?1.5:1)+AMMO(k,l)*AMC)|0,pc=(n,x,max=200)=>bar(n,S[x]*100,M[x]*100,max,'%');
+ return'<div class="cmp">'+bar('Tốc độ',P.sp*S.sp,P.sp*M.sp*(k=='b'&&ld?.85:1),110)+bar('Bán kính bay',radius(k,STDCF),radius(k,cf),1500,'m')+bar('Độ bền',hp*S.hp,hp*M.hp,36)+pc('Cơ động','tr')
+ +(k=='s'?pc('Tầm nhìn','vi'):bar('Sát thương',S.dm*100,M.dm*100*(ld&&k=='b'?1.25:ld&&k=='t'?150/180:1),200,'%'))+(k=='f'?pc('Tốc độ bắn','rf'):k=='b'?pc('Dễ trúng','rd'):'')
+ +bar('Tốn mỗi lượt',cost(0),cost(ld),14,'',1)+bar('Giá mua',PRICE[k],PRICE[k]+cf.reduce((a,j)=>a+PCS(j),0),40,'⭐',1)+'</div>'}
+function shipBars(t,cf,base){const M=SM({cf}),S=SM({cf:[0,0,0,0,0]}),g=GN[t],aa=SH[t].rng,price=SHIPS[t][1],pc=(n,x)=>bar(n,S[x]*100,M[x]*100,180,'%'),res=(m,x)=>(1-m[x]*m.ev)*100;
+ return'<div class="cmp">'+bar('Độ bền',base*S.hp,base*M.hp,base*1.5)+pc('Tốc độ','sp')+bar('Tầm phòng không',aa*S.rng,aa*M.rng,aa*1.5,'m')+(g?bar('Tầm pháo',g[0]*S.rng,g[0]*M.rng,g[0]*1.5,'m'):'')
+ +pc('Sát thương','dm')+pc('Tốc độ bắn','rf')+bar('Cấp phòng không',S.aa,M.aa,3)+bar('Tự sửa/phút',S.rp*6000,M.rp*6000,25,'%')+bar('Chống ngư lôi',res(S,'tp'),res(M,'tp'),70,'%')+bar('Chống bom',res(S,'bm'),res(M,'bm'),70,'%')
+ +bar('Giá mua',price,price+cf.reduce((a,j,i)=>a+SCS(j,i),0),price*2,'⭐',1)+(M.st?'<i class="ef"><i class="g">✔ AA liên thanh, vệt đạn vàng</i></i>':'')+'</div>'}
 function renderShop(){if(shop&&shop.s&&shop.s.sink)shop=false;const m=$('shop');m.style.display=shop?'block':'none';if(!shop)return;acts=[];if(shop.v=='yard'||shop.v=='ship'){if(shop.tab===undefined)shop.tab=MEM[shop.v]||0;MEM[shop.v]=shop.tab;if(shop.v=='ship'){shop.k=shop.k||MEM.k;MEM.k=shop.k}}
  const B=(t,fn,c,off)=>{acts.push(fn);return`<button class="${c||''}" data-a="${acts.length-1}" ${off?'disabled':''}>${t}</button>`},
  row=(t,sub,x)=>`<div class="row"><b>${t}<small>${sub}</small></b>${x}</div>`,buy=(c,fn,off,l)=>B((l||'')+c+'⭐',()=>{pts-=c;fn()},'buy',off||pts<c),
@@ -395,42 +410,44 @@ function renderShop(){if(shop&&shop.s&&shop.s.sink)shop=false;const m=$('shop');
  cst=(i,j,cur,pcs)=>cur&&cur[i]==j?0:i==4&&cur?Math.max(0,pcs(j,4)-pcs(cur[4],4)):pcs(j,i),sum=(d,cur,pcs)=>d.reduce((s,j,i)=>s+cst(i,j,cur,pcs),0),sm=s=>`<small style="margin-top:6px">${s}</small>`,tabs=()=>seg([B('📋 Hiện có',()=>o.tab=0,o.tab?'':'on'),B('🛒 Mua thêm',()=>o.tab=1,o.tab?'on':'')]),
  nmv=k=>NAME[k].slice(NAME[k].indexOf(' ')+1),
  pinfo=r=>{const M=PM(r.k,r.cf),P=PL[r.k],ch=PO(r.k).map((L,i)=>r.cf[i]?`<span class="ef"><b>${PSL(r.k)[i].slice(2)}: ${L[r.cf[i]][0]}</b> · ${L[r.cf[i]][1]}<br>${eff(L[r.cf[i]][2])}</span>`:'').join('');
-  return`<div class="pi">Độ bền ${Math.round(P.hp*(1+.25*up.air)*M.hp)} · Tốc độ ${Math.round(P.sp*M.sp)} · Bán kính bay ${radius(r.k,r.cf)|0}m · Tốn mỗi lượt ${(FUEL[r.k]*(r.k=='s'&&(M.ld|0)?1.5:1)+AMMO(r.k,M.ld|0)*AMC)|0}<br>${ch||'Không có điều chỉnh nào, dùng thông số tiêu chuẩn.'}</div>`},
+  return`<div class="pi">${planeBars(r.k,r.cf)}${ch||'Không có điều chỉnh nào, dùng thông số tiêu chuẩn.'}</div>`},
  plist=q=>{const rows=[];for(const k of Object.keys(NAME)){for(const r of q.hg[k])rows.push([r,'<span style="color:#7be08b">Sẵn sàng</span>']);for(const x of q.svc)if(x.k==k&&x.r)rows.push([x.r,'<span style="color:#ffb300">Đang nạp '+Math.ceil(x.t)+'s</span>']);for(const p of planes)if(!p.e&&p.home==q&&p.k==k&&p.r&&!p.dead&&!p.dying)rows.push([p.r,'đang bay'])}
   let s=`<div class="sl">MÁY BAY ${rows.length}/${CAP} · chạm để xem chi tiết</div>`;
   for(const[r,st]of rows){const std=r.cf.every(v=>!v),op=o.pl==r.id;s+=B(`<span><b>${ICON[r.k]} ${nmv(r.k)} #${r.id}<i class="stt"> · ${st}</i></b></span><em class="${std?'sd':'cu'}">${std?'Tiêu chuẩn':'Tuỳ chỉnh'}</em><i class="bang ${std?'sd':'cu'}">!</i>`,()=>o.pl=op?0:r.id,'op pr'+(op?' on':''));if(op)s+=pinfo(r)}
   for(let i=rows.length;i<CAP;i++)s+='<div class="op pr empty"><span>Ô trống</span></div>';return s},
  sinfo=(q,nb)=>{const M=SM(q),ch=[SHL,SEN,SWP,SAX,SAA].map((L,i)=>q.cf[i]?`<span class="ef"><b>${SLOT[i].slice(2)}: ${L[q.cf[i]][0]}</b> · ${L[q.cf[i]][1]}<br>${eff(L[q.cf[i]][2])}</span>`:'').join('');
-  return`<div class="pi">Độ bền ${q.hp|0}/${q.mx|0} · Tầm phòng không ${SH[q.t].rng*M.rng|0}m · Phòng không cấp ${M.aa|0}<br>${ch||'Không có điều chỉnh nào, dùng thông số tiêu chuẩn.'}</div>`+(nb?'':seg([B('🛠 Mở bảng tàu để đổi cấu hình',()=>shop={v:'ship',s:q,cf:true,dr:q.cf.slice()})]))},
+  return`<div class="pi">Độ bền hiện tại ${q.hp|0}/${q.mx|0}${shipBars(q.t,q.cf,q.b0||q.mx)}${ch||'Không có điều chỉnh nào, dùng thông số tiêu chuẩn.'}</div>`+(nb?'':seg([B('🛠 Mở bảng tàu để đổi cấu hình',()=>shop={v:'ship',s:q,cf:true,dr:q.cf.slice()})]))},
  slist=()=>{let s='<div class="sl">TÀU ĐANG CÓ · chạm để xem chi tiết</div>';for(const q of mine().filter(x=>!x.sup)){const std=q.cf.every(v=>!v),op=o.sl==q.u;s+=B(`<span><b>🚢 ${esc(q.nm)}<i class="stt"> · ${SHIPS[q.t][0]}${q.join?' · đang tới':''}</i></b></span><em class="${std?'sd':'cu'}">${std?'Tiêu chuẩn':'Tuỳ chỉnh'}</em><i class="bang ${std?'sd':'cu'}">!</i>`,()=>o.sl=op?0:q.u,'op pr'+(op?' on':''));if(op)s+=sinfo(q)}return s};let h='';
  if(o.v=='info'){const k=o.k,st=(n,v,max,u)=>`<div class="st"><span>${n}</span><div class="br"><i style="width:${Math.min(100,v/max*100)}%"></i></div><b>${v}${u}</b></div>`;
   h=head(h3(ICON[k]+' '+NAME[k].slice(NAME[k].indexOf(' ')+1)))+seg([B('‹ Quay lại',()=>shop=o.back)])+`<p>${DESC[k]}</p>`+st('Tốc độ',PL[k].sp,100,'')+st('Bán kính bay',radius(k,0)|0,1500,'m')+st('Độ bền',PL[k].hp,30,'')+st('Tốn mỗi lượt',FUEL[k]+AMMO(k,0)*AMC,12,'')+st('Giá mua',PRICE[k],20,'⭐')}
  else if(o.v=='team'){const t=teams[sel];h=head(h3('Soạn đội xuất kích'))+seg([0,1,2].map(i=>B('Đội '+(i+1),()=>sel=i,sel==i?'on':'')))+seg(Object.keys(PF).map(f=>B(PF[f],()=>t.f=f,t.f==f?'on':'')))+seg([B('↺ Đặt lại Đội '+(sel+1)+' về tiêu chuẩn',()=>teams[sel]=stdTeams()[sel])]);
   for(const k in NAME)h+=row(NAME[k],'Trong kho '+have(k)+(t.n[k]>have(k)?' · ⚠ thiếu '+(t.n[k]-have(k)):'')+' · tầm '+(radius(k,0)|0)+'m',info(k)+B('−',()=>t.n[k]--,'',!t.n[k])+`<span class="cnt">${t.n[k]}</span>`+B('+',()=>t.n[k]++,'',t.n[k]>=8));
   h+=seg([B('Xong, chạm radar để xuất kích',()=>shop=false,'buy')])}
- else if(o.v=='ship'){const q=o.s,K=Object.keys(NAME),pk=o.k||'f',nmv=k=>NAME[k].slice(NAME[k].indexOf(' ')+1),SL=[SHL,SEN,SWP,SAX,SAA];h=head(`<input id="nmi" maxlength="16" value="${esc(q.nm)}" aria-label="Tên tàu">`)+sm('✎ Chạm vào tên để đổi · '+SHIPS[q.t][0]);
+ else if(o.v=='ship'){const q=o.s,K=Object.keys(NAME),pk=o.k||'f',nmv=k=>NAME[k].slice(NAME[k].indexOf(' ')+1),SL=[SHL,SEN,SWP,SAX,SAA];h=head(o.ren?`<input id="nmi" maxlength="16" value="${esc(q.nm)}" aria-label="Tên tàu">`:h3(esc(q.nm))+B('✎',()=>o.ren=1,'i'))+sm(SHIPS[q.t][0]);
   if(q.hg)h+=tabs();
   if(!q.hg||!o.tab){h+=sm('Độ bền '+(q.hp|0)+'/'+(q.mx|0)+' · Phòng không cấp '+(SM(q).aa|0));
    if(q.hg){h+=`<p>Nguyên liệu chung ${POOL.f|0}/${logi().fm} · Máy bay ${total(q)}/${CAP}</p>`+seg([B(base==q?'✔ Tàu xuất kích chính':'Ưu tiên xuất kích từ tàu này',()=>base=q,base==q?'on':'')]);
     h+=sm('Sẵn sàng: '+K.map(k=>ICON[k]+' '+q.hg[k].length).join('   ')+(q.svc.length?' · đang nạp '+q.svc.length:''))}
    h+=row('Cấu hình tàu',q.cf.every(v=>!v)?'Tiêu chuẩn':'Tuỳ chỉnh',B('!',()=>o.si=!o.si,'i'+(q.cf.every(v=>!v)?'':' cu')))+(o.si?sinfo(q,1):'')+seg([B('🛠 Đổi cấu hình tàu này',()=>{o.cf=!o.cf;o.dr=q.cf.slice()},o.cf?'on':'')]);
-   if(o.cf){const c=sum(o.dr,q.cf,SCS);h+=row('Áp dụng cấu hình','Phí đổi '+c+'⭐ (chỉ tính vị trí thay đổi)',buy(c,()=>{q.cf=o.dr.slice();applyCfg(q);o.cf=false},!c))+bld(SL,o.dr,q.cf,SCS,q.t)}
+   if(o.cf){const c=sum(o.dr,q.cf,SCS);h+=row('Áp dụng cấu hình','Phí đổi '+c+'⭐ (chỉ tính vị trí thay đổi)',buy(c,()=>{q.cf=o.dr.slice();applyCfg(q);o.cf=false},!c))+'<div><div class="stk">'+shipBars(q.t,o.dr,q.b0||q.mx)+'</div>'+bld(SL,o.dr,q.cf,SCS,q.t)+'</div>'}
   if(q.hg)h+=plist(q)}
   else{const pend=ships.filter(x=>x.sup&&x.sup.kind!='fuel').length,pendF=ships.filter(x=>x.sup&&x.sup.kind=='fuel').length,d=dr[pk],u=PRICE[pk]+sum(d,null,PCS),go=n=>()=>{for(let i=0;i<n;i++)q.hg[pk].push(rec(pk,d.slice()))};
    h+=row('Nguyên liệu +100','Tiếp tế vào kho chung (dầu và đạn). Tàu tiếp tế chạy tới từ hướng ngẫu nhiên, có thể bị địch đánh chìm.'+(pend?' Đang đi: '+pend:''),buy(25,()=>callSupply(q,100),POOL.f+100*pend>=logi().fm))
    +seg(K.map(k=>B(ICON[k]+' '+nmv(k),()=>o.k=k,k==pk?'on':'')))
-   +row(NAME[pk],'Giá mỗi chiếc: '+PRICE[pk]+' + '+(u-PRICE[pk])+' đặc tính = '+u+'⭐ · chứa '+total(q)+'/'+CAP,info(pk)+buy(u,go(1),total(q)>=CAP)+buy(u*3,go(3),total(q)+3>CAP,'×3 '))+sm('Cấu hình bên dưới chỉ áp dụng cho các máy bay mua lần này. Máy bay đã có giữ nguyên.')+bld(PO(pk),d,null,PCS,null,PSL(pk))}}
+   +row(NAME[pk],'Giá mỗi chiếc: '+PRICE[pk]+' + '+(u-PRICE[pk])+' đặc tính = '+u+'⭐ · chứa '+total(q)+'/'+CAP,info(pk)+buy(u,go(1),total(q)>=CAP)+buy(u*3,go(3),total(q)+3>CAP,'×3 '))+sm('Cấu hình bên dưới chỉ áp dụng cho các máy bay mua lần này. Máy bay đã có giữ nguyên.')+'<div><div class="stk">'+planeBars(pk,d)+'</div>'+bld(PO(pk),d,null,PCS,null,PSL(pk))+'</div>'}}
  else{h=head(h3('Xưởng đóng tàu'))+tabs();
   if(!o.tab){h+=slist();
    h+=`<p>Đặc tính nâng cao: ${ADV.filter(x=>adv[x[0]]).map(x=>x[1]).join(', ')||'chưa có'}</p>`}
   else{const nt=nsc.t,c=sum(nsc.cf,null,SCS),tot=SHIPS[nt][1]+c,cr=carriers().find(x=>x==base)||carriers()[0],ns=ships.filter(x=>x.sup).length;
    h+=row('⛽ Tàu tiếp nguyên liệu','+100 nguyên liệu vào kho chung'+(ns?' · đang đi: '+ns:''),buy(25,()=>callSupply(cr,100),!cr||POOL.f+100*ns>=logi().fm));
-   h+=seg(Object.keys(SHIPS).map(t=>B(SHIPS[t][0],()=>{nsc.t=t;nsc.cf=[0,0,0,0,0]},nt==t?'on':'')))+row('Mua '+SHIPS[nt][0],'Giá gốc '+SHIPS[nt][1]+' + cấu hình '+c+' = '+tot+'⭐',buy(tot,()=>{const q=addShip(nt,true);q.cf=nsc.cf.slice();applyCfg(q);},mine().length>=10))+bld([SHL,SEN,SWP,SAX,SAA],nsc.cf,null,SCS,nt);
+   h+=seg(Object.keys(SHIPS).map(t=>B(SHIPS[t][0],()=>{nsc.t=t;nsc.cf=[0,0,0,0,0]},nt==t?'on':'')))+row('Mua '+SHIPS[nt][0],'Giá gốc '+SHIPS[nt][1]+' + cấu hình '+c+' = '+tot+'⭐',buy(tot,()=>{const q=addShip(nt,true);q.cf=nsc.cf.slice();applyCfg(q);},mine().length>=10))+'<div><div class="stk">'+shipBars(nt,nsc.cf,SH[nt].hp*(nt=='cv'?1.55:1.5))+'</div>'+bld([SHL,SEN,SWP,SAX,SAA],nsc.cf,null,SCS,nt)+'</div>';
    h+='<div class="sl">ĐẶC TÍNH NÂNG CAO (45⭐, mua một lần)</div>';
    for(const x of ADV)h+=row(x[1],x[2],adv[x[0]]?'<span class="cnt">✔</span>':buy(45,()=>{adv[x[0]]=1;if(x[0]=='load')CAP+=4}))}}
  if(m._h!==h){m.innerHTML=h;m._h=h}}
-$('shop').onchange=e=>{const q=shop&&shop.s;if(e.target.id=='nmi'&&q){const n=e.target.value.trim().slice(0,16);if(n&&n!=q.nm){q.nm=n;}renderShop()}};
-$('shop').onclick=e=>{act();const b=e.target.closest('[data-a]');if(b&&!b.disabled){acts[+b.dataset.a]();ver++;renderShop()}};
+$('shop').onchange=e=>{const q=shop&&shop.s;if(e.target.id=='nmi'&&q){const n=e.target.value.trim().slice(0,16);if(n&&n!=q.nm){q.nm=n;}shop.ren=0;renderShop()}};
+$('shop').onclick=e=>{act();const b=e.target.closest('[data-a]');if(b&&!b.disabled){acts[+b.dataset.a]();ver++;renderShop();if(shop&&shop.ren&&$('nmi'))$('nmi').focus()}};
+$('shop').addEventListener('focusout',e=>{if(e.target.id=='nmi'&&shop)shop.ren=0});
+cv.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
 const wv=document.createElement('canvas');wv.width=wv.height=256;{const q=wv.getContext('2d');q.fillStyle='#1b5a8a';q.fillRect(0,0,256,256);for(let i=0;i<260;i++){q.fillStyle=R()<.5?'#2470a8':'#154c78';q.fillRect(R()*250|0,R()*255|0,3+(R()*4|0),1)}}
 function size(){dpr=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;mp.width=mp.height=130*dpr}
 addEventListener('resize',size);size();
