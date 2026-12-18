@@ -4,6 +4,7 @@
 <title>Tàu Chiến Pixel: Sinh Tồn</title>
 <meta name="claude:search" content="Game pixel hải chiến tàu sân bay nhìn từ trên xuống: cử máy bay trinh sát tìm hạm đội địch, điều tiêm kích, ném bom, ngư lôi, chặn không kích và nâng cấp. Toàn màn hình, có sẵn 3 đội máy bay (trinh sát, phòng thủ, tấn công), cấu hình tàu và từng máy bay tuỳ chỉnh, thanh nguyên liệu chung, 30 ngày đầu dễ rồi mới khó dần.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1b5a8a">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1b5a8a}
 body{font:600 13px system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -212,9 +213,10 @@ const TX=s=>E(String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,
 const setT=(el,x)=>{if(el._h!==x){el._h=x;el.innerHTML=TX(x)}};
 const IM=n=>IMG[n]||(IMG[n]=Object.assign(new Image(),{src:'data:image/svg+xml;utf8,'+encodeURIComponent(SVG(n,1))}));
 document.querySelectorAll('#ed,#up,#ov p').forEach(e=>e.innerHTML=E(e.innerHTML));
-const cv=document.getElementById('c'),g=cv.getContext('2d'),mp=document.getElementById('map'),mg=mp.getContext('2d'),R=Math.random,PI=Math.PI,cos=Math.cos,sin=Math.sin,hyp=(a,b)=>Math.sqrt(a*a+b*b),$=id=>document.getElementById(id);let VB=[-1e9,1e9,-1e9,1e9];const vin=(x,y,m)=>x>VB[0]-m&&x<VB[1]+m&&y>VB[2]-m&&y<VB[3]+m;
+const cv=document.getElementById('c'),g=cv.getContext('2d',{alpha:false}),mp=document.getElementById('map'),mg=mp.getContext('2d'),R=Math.random,PI=Math.PI,cos=Math.cos,sin=Math.sin,hyp=(a,b)=>Math.sqrt(a*a+b*b),$=id=>document.getElementById(id);let VB=[-1e9,1e9,-1e9,1e9];const vin=(x,y,m)=>x>VB[0]-m&&x<VB[1]+m&&y>VB[2]-m&&y<VB[3]+m;
 const nrm=a=>{if(a>=-PI&&a<PI)return a;a=(a+PI)%(2*PI);if(a<0)a+=2*PI;return a-PI},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ez=()=>.6+.4*Math.min(1,T/300);
+const cmp=a=>{let j=0;for(let i=0;i<a.length;i++){const q=a[i];if(q.l>0)a[j++]=q}a.length=j};
 const SH={dd:{n:'Khu trục',L:18,w:1.9,hp:240,sp:1,nb:1,rng:62,arm:1,col:'#7f8c99',tur:[6,4.3,-5.4,-6.8,-8.1],ts:.96,br:2.5,bs:1.25},
 ca:{n:'Tuần dương',L:28,w:2.95,hp:600,sp:1,nb:2,rng:74,arm:.6,col:'#6e7b88',tur:[9.2,6.2,-9],ts:1.55,br:1.5,bs:2.2},
 me:{n:'TA',L:40,w:9,rng:95,nb:3,tur:[13,7,-13],ts:4.5,br:-2,bs:6,col:'#2f8f83'},
@@ -256,16 +258,27 @@ function loc(s,x,y){const dx=x-s.x,dy=y-s.y,c=cos(s.h),n=sin(s.h);return[dx*c+dy
 function inShip(s,x,y,p){const[l,m]=loc(s,x,y),S=SH[s.t];return Math.abs(l)<S.L/2+p&&Math.abs(m)<Math.max(S.w,S.L*.2)/2+p}
 function avoidH(s,to){if(s.avU>T)return[s.h+s.avD*.45,.6];const c=cos(s.h),n=sin(s.h),L0=SH[s.t].L,R0=L0*1.3;let b=null,bd=1e9;for(const q of ships){if(q==s||q.sink)continue;const dx=q.x-s.x,dy=q.y-s.y,f=dx*c+dy*n,l=-dx*n+dy*c,w=(L0+SH[q.t].L)*.3;if(f>0&&f<R0+SH[q.t].L*.5&&Math.abs(l)<w&&Math.cos(q.h-s.h)<.6&&f<bd){bd=f;b=l}}if(b===null)return[to,1];s.avD=b>=0?-1:1;s.avU=T+2.5;return[s.h+s.avD*.45,.6]}
 function repel(s){let x=0,y=0;for(const q of ships){if(q==s||q.sink)continue;const dx=s.x-q.x,dy=s.y-q.y,d=hyp(dx,dy)||1,r=(SH[s.t].L+SH[q.t].L)*.5;if(d<r){const k=(r-d)/r*8;x+=dx/d*k;y+=dy/d*k}}return[x,y]}
-function hitZone(s,d){if(d<18||s.sink)return;const S=SH[s.t],c=cos(s.h),m=sin(s.h),z=R()<.45,f=z?(S.tur&&S.tur.length?S.tur[R()*S.tur.length|0]:S.L*.15):-S.L*.32,x=s.x+c*f,y=s.y+m*f;
- boom(x,y,z?18:24,z?2:3,z?['#fff3a0','#ffb300','#ffffff']:['#ff7043','#ffb300','#2a2a2a'],z?46:34);for(let i=0;i<(z?3:4);i++)chunk(x,y,z?4:3,z?2.5:2,z?'#3b434b':'#555',24,1,c*(s.v||0)*.3,m*(s.v||0)*.3);
- if(z){s.tjam=T+6+R()*6;s.gc=Math.max(s.gc||0,6)}else s.eng=T+10+R()*8;
- if(!s.e)comm(s,z?'Tháp pháo trúng đạn, tạm ngừng bắn!':'Động cơ trúng đạn, tàu giảm tốc!','hz'+s.u,8,1)}
+const deckOut=s=>T<(s.dkT||0);
+const engF=s=>{const e=s.ed||0;if(e>=1)s.es=1;else if(e<.6)s.es=0;return s.es?0:1-.7*Math.min(e,1)};
+function modFix(s){s.ed=0;s.es=0;s.dkT=0;const m=MS.get(s);if(m){for(const t of m.gn||[])t.jt=0;for(const a of m.aa||[])a.jt=0}}
+// Hư hại theo điểm trúng: chỉ bộ phận nằm gần điểm nổ mới hỏng (tháp pháo, bệ phòng không, động cơ); trúng mạn nào hỏng mạn đó
+function hitZone(s,d,ty){if(d<18||s.sink||s.sup||s._hx===undefined)return;const S=SH[s.t],L=S.L,K=L/520,[hx,hy]=loc(s,s._hx,s._hy),m=MS.get(s)||{},big=d>=100||ty=='t';
+ s._hx=undefined;const r=(ty=='t'?7+.12*L:ty=='b'?6+.09*L:3+.04*L)*(.75+.5*Math.min(1,d/100));let nT=0,nA=0,tf=0,as=0;
+ const hitM=(dist,rr)=>{const k=1-dist/rr;return k>0&&R()<.35+k*.65?k:0},dur=k=>T+((big||k>.5)?90+R()*30:20+R()*20);
+ for(const t of m.gn||[]){const k=hitM(hyp(hx-t.f*L,hy),r);if(k){t.jt=dur(k);nT++;tf=t.f}}
+ for(const a of m.aa||[]){const k=hitM(hyp(hx-a.m.x*K,hy-a.m.y*K),r*.8);if(k){a.jt=dur(k);nA++;as=a.m.y}}
+ if(s.t=='cv'&&Math.abs(hx)<.42*L&&R()<(ty=='b'?.6:ty=='t'?.15:.3)*(.5+.5*Math.min(1,d/100))){s.dkT=T+((d>=100&&ty!='g')?90+R()*30:25+R()*15);if(!s.e)comm(s,'Boong tàu sân bay trúng đạn, tạm ngừng cất cánh!','hz'+s.u+'d',8,1)}
+ const rE=r+.09*L,kE=1-hyp(hx+.3*L,hy*.6)/rE,es0=s.es;
+ if(kE>0){s.ed=Math.min(1,(s.ed||0)+((ty=='t'?.7:ty=='b'?.45:.25)*kE+.08)*(.6+.4*Math.min(1,d/100)));engF(s)}
+ if(!s.e){if(kE>0)comm(s,s.es&&!es0?'Động cơ hỏng nặng, tàu dừng hẳn!':'Động cơ trúng đạn, tàu giảm tốc!','hz'+s.u+'e',8,1);
+  if(nT)comm(s,'Tháp pháo '+(tf>0?'mũi':'lái')+' trúng đạn, ngừng bắn!','hz'+s.u+'t',8,1);
+  if(nA)comm(s,'Phòng không mạn '+(as>0?'phải':'trái')+' bị phá hỏng!','hz'+s.u+'a',8,1)}}
 // Khói tròn loang dần: n cụm, cỡ sz, sống life giây
 function puff(x,y,n,sz,life,col){if(part.length>1100)return;for(let i=0;i<n;i++){const l=life*(.7+R()*.6);part.push({x:x+(R()-.5)*sz*1.5,y:y+(R()-.5)*sz*1.5,vx:4+(R()-.5)*7,vy:(R()-.5)*7,l,m:l,c:col,s:sz*(.7+R()*.6),gr:sz*.7,rd:1})}}
 function burst(n,x,y,a,v,l,e,d,c,st,keep,own){const m=R()<.15?12+(R()*7|0):3+(R()*3|0),dm=keep?d:d*n/m;
  for(let i=0;i<m;i++){bullet(x,y,a,v,l,e,dm,c);const b=bul[bul.length-1];b.air=1;b.f=1;b.w=i*(st?.09:.07);if(st)b.st=1;if(m>=10&&i%4==1)b.sm=1;if(own)b.own=own}return m}
 
-function hurt(s,d){if(s.sink)return;s.hp-=d;if(!s.e&&!s.sup)wvD+=d;hitReport(s,d);hitZone(s,d);const k=d>=40?Math.ceil(d/25):(R()<d/30?1:0);if(k)shipDeb(s,k,d>=40);if(s.hp<=0){s.hp=0;s.sink=.01;sunk++;boom(s.x,s.y,30,3,FIRE,40);puff(s.x,s.y,14,11,4,'#262626');puff(s.x,s.y,10,7,3,'#5a5a5a');shipDeb(s,Math.round(SH[s.t].L/2.2),true)}}
+function hurt(s,d,ty){if(s.sink)return;s.hp-=d;if(!s.e&&!s.sup)wvD+=d;hitReport(s,d);hitZone(s,d,ty);const k=d>=40?Math.ceil(d/25):(R()<d/30?1:0);if(k)shipDeb(s,k,d>=40);if(s.hp<=0){s.hp=0;s.sink=.01;sunk++;boom(s.x,s.y,30,3,FIRE,40);puff(s.x,s.y,14,11,4,'#262626');puff(s.x,s.y,10,7,3,'#5a5a5a');shipDeb(s,Math.round(SH[s.t].L/2.2),true)}}
 function bullet(x,y,a,v,l,e,d,c){l*=.7+R()*.6;bul.push({x,y,x0:x,y0:y,vx:cos(a)*v,vy:sin(a)*v,l,e,d,c});if(bul.length>1400)bul.splice(0,bul.length-1400)}
 // ===== VẼ LẠI TÀU & MÁY BAY THEO CẤU HÌNH (theo kịch bản hải chiến) =====
 // Tàu: ① khung/thân (giáp dày, thân nhẹ, chống ngập, bầu chống ngư lôi, gia cố boong) ② động cơ (ống khói, bánh lái, khói ngụy trang)
@@ -690,11 +703,12 @@ function ekill(p){if(p.k=='s')comm('air',p.rep>5?'Hạ trinh sát địch, nhưn
 // ===== Tàu hỗ trợ: tiếp nguyên liệu và sửa chữa. Không có vũ khí, không có phòng không. =====
 // Tàu hỗ trợ chạy song song bên mạn tàu cần hỗ trợ. Mỗi tàu chỉ có 2 mạn nên cùng lúc chỉ 2 tàu hỗ trợ ghép mạn được;
 // tàu thứ 3 trở đi chỉ chạy song song ở làn ngoài và phải đợi đến khi có mạn trống. Gọi rồi thì dù bị đánh chìm hay sửa được ít cũng không hoàn tiền.
-const SUP_FUEL_T=10,SUP_FIX_MIN=5,SUP_FIX_MAX=60,SUP_NAME={fuel:'Tàu tiếp tế',repair:'Tàu sửa chữa'};
-function spawnSup(q,kind,extra){const c=cos(me.h),n=sin(me.h);let rear=0;for(const v of mine())if(!v.sup&&!v.join&&!v.sink)rear=Math.min(rear,(v.x-me.x)*c+(v.y-me.y)*n);
+const SUP_FUEL_T=10,SUP_FIX_MIN=5,SUP_FIX_MAX=60,SUP_NAME={fuel:'Tàu tiếp tế',repair:'Tàu sửa chữa'},SUP_V=1.4,SUP_MAX=4,supCount=()=>ships.filter(x=>x.sup&&!x.sink&&!x.rm).length;
+// SUP_V: hệ số tốc độ tàu hỗ trợ (1 = cũ). SUP_MAX: số tàu hỗ trợ tối đa cùng lúc.
+function spawnSup(q,kind,extra){if(supCount()>=SUP_MAX){comm('me','Đã đủ '+SUP_MAX+' tàu hỗ trợ, chờ có tàu rời đi rồi gọi tiếp.','supmax',3,2);return null}const c=cos(me.h),n=sin(me.h);let rear=0;for(const v of mine())if(!v.sup&&!v.join&&!v.sink)rear=Math.min(rear,(v.x-me.x)*c+(v.y-me.y)*n);
  const u=rear-500-R()*50,w=(R()-.5)*90,s=ship(0,'su',me.x+c*u-n*w,me.y+n*u+c*w,me.h,1);s.nm=SUP_NAME[kind];s.aaLv=0;s.sup=Object.assign({kind,st:'in',T:null,slot:-1,t:0},extra);ships.push(s);MN=null;return s}
-function callSupply(q,amt){spawnSup(q,'fuel',{am:amt,left:amt});comm('me','Tàu tiếp tế đang tới.','sup',3,2)}
-function callRepair(q){spawnSup(q,'repair',{fixed:0});comm('me','Tàu sửa chữa đang tới.','sup',3,2)}
+function callSupply(q,amt){if(!spawnSup(q,'fuel',{am:amt,left:amt}))return false;comm('me','Tàu tiếp tế đang tới.','sup',3,2);return true}
+function callRepair(q){if(!spawnSup(q,'repair',{fixed:0}))return false;comm('me','Tàu sửa chữa đang tới.','sup',3,2);return true}
 // Mạn tàu: mỗi tàu có 2 chỗ (0 = mạn trái, 1 = mạn phải). Chỗ coi là có người khi tàu hỗ trợ đã giữ chỗ (đang tới hoặc đang ghép mạn).
 function supOcc(T,i){const d=T.dk&&T.dk[i];return d&&!d.rm&&!d.sink&&d.sup&&d.sup.T===T&&d.sup.slot===i?d:null}
 const supFree=T=>!supOcc(T,0)?0:!supOcc(T,1)?1:-1;
@@ -706,13 +720,13 @@ function supAnchor(T,side,lane){const o=SH[T.t].w*.5+SH.su.w*.5+Math.max(0,SH[T.
 // Tàu hỗ trợ luôn chạy theo mũi tàu: bẻ lái từ từ, tăng tốc để đuổi kịp, giảm tốc khi gần tới chỗ.
 const supTurn=(s,to,r,dt)=>s.h+=cl(nrm(to-s.h),-r*dt,r*dt);
 function supMove(s,ax,ay,dt,vmax){const T=s.sup&&s.sup.T||me,H=T.h,c=cos(H),n=sin(H),dx=ax-s.x,dy=ay-s.y,d=hyp(dx,dy),f=dx*c+dy*n,l=-dx*n+dy*c,fs=hyp(T.hx||0,T.hy||0);
- if(vmax<0)vmax=fs+6*(d>150?THR[2]:THR[3]);// tiến lại gần: xa dùng số 3 (0.6), gần dùng số 4 (0.3) so với hạm đội
+ const SV=s.sup?SUP_V:1;if(vmax<0)vmax=fs+6*SV*(d>150?THR[2]:THR[3]);// tiến lại gần: xa dùng số 3 (0.6), gần dùng số 4 (0.3) so với hạm đội
  if(d<3){s.x=ax;s.y=ay;supTurn(s,H,.5,dt);return 0}
  if(d<14||(fs<1&&d<30)){const k=Math.min(1,dt*1.2);s.x+=(T.hx||0)*dt+dx*k;s.y+=(T.hy||0)*dt+dy*k;supTurn(s,H,.5,dt);return d}
  const back=fs<1&&f<-10;let av=0,slow=1;const hc=cos(s.h),hs=sin(s.h);
  for(const q of ships){if(q==s||(s.sup&&q==s.sup.T)||q.sink)continue;const qx=q.x-s.x,qy=q.y-s.y,af=qx*hc+qy*hs,al=-qx*hs+qy*hc;if(af>0&&af<SH[q.t].L*.5+45&&Math.abs(al)<SH[q.t].w+18){av=al>=0?-.7:.7;slow=.6}}
  supTurn(s,back?Math.atan2(dy,dx):av?s.h+av:H+cl(Math.atan2(l,Math.max(40,f*.6)),-.7,.7),.45,dt);
- const v=back?5:Math.min(vmax||22,Math.max(fs+cl((f-Math.abs(l)*.6)*.3,-fs*.6,16),Math.min(6,Math.abs(l)*.25),fs*.4));
+ const v=back?5*SV:Math.min(vmax||22*SV,Math.max(fs+cl((f-Math.abs(l)*.6)*.3,-fs*.6,16*SV),Math.min(6*SV,Math.abs(l)*.25),fs*.4));
  s.x+=cos(s.h)*v*slow*dt;s.y+=sin(s.h)*v*slow*dt;return d}
 const hurtShips=()=>mine().filter(q=>!q.sup&&!q.sink&&q.hp<q.mx*.995);
 // Chọn mục tiêu: có mạn trống thì giữ chỗ và đi ghép mạn, hết mạn thì chạy song song đợi
@@ -727,7 +741,7 @@ function supPick(s){const p=s.sup,fuel=p.kind=='fuel';let list;
 function supTick(s,dt){const p=s.sup,fuel=p.kind=='fuel';
  if(!p.st){p.st='in';p.T=null;p.slot=-1;p.t=0;p.left=p.am||100}
  if(p.T&&(p.T.sink||p.T.rm)){supRelease(s);if(p.st!='out')p.st='in'}
- if(p.st=='out'){p.t+=dt;supTurn(s,me.h+p.side*(p.turn||1.2),.5,dt);p.v=Math.min((p.v||4)+6*dt,26);// tăng tốc thoát khỏi hạm đội
+ if(p.st=='out'){p.t+=dt;supTurn(s,me.h+p.side*(p.turn||1.2),.5,dt);p.v=Math.min((p.v||4)+6*SUP_V*dt,26*SUP_V);// tăng tốc thoát khỏi hạm đội
   const v=p.v;s.x+=cos(s.h)*v*dt;s.y+=sin(s.h)*v*dt;const d=hyp(s.x-me.x,s.y-me.y);if(d>650||p.t>120&&d>200)s.rm=1;return}
  if(p.st=='in'||p.st=='wait'||p.st=='idle'){const r=supPick(s);
   if(!r){if(!fuel&&p.fixed){supLeave(s);return}
@@ -743,13 +757,13 @@ function supTick(s,dt){const p=s.sup,fuel=p.kind=='fuel';
    else{const miss=Math.max(0,T.mx-T.hp);p.dur=cl(SUP_FIX_MIN+(SUP_FIX_MAX-SUP_FIX_MIN)*miss/T.mx,SUP_FIX_MIN,SUP_FIX_MAX);p.rate=miss/p.dur;comm('me','Tàu sửa chữa đang sửa '+(T.nm||'tàu')+'.','supd'+s.u,1,2)}}
   return}
  // chạy song song, tự chỉnh tốc độ và mũi tàu, không gắn cứng vào mạn
- const c=cos(T.h),n=sin(T.h),f=(ax-s.x)*c+(ay-s.y)*n,l=-(ax-s.x)*n+(ay-s.y)*c,v=Math.max(0,hyp(T.hx||0,T.hy||0)+cl(f*.5,-4,8)),side=cl(l,-6,6)*.4;
+ const c=cos(T.h),n=sin(T.h),f=(ax-s.x)*c+(ay-s.y)*n,l=-(ax-s.x)*n+(ay-s.y)*c,v=Math.max(0,hyp(T.hx||0,T.hy||0)+cl(f*.5,-4*SUP_V,8*SUP_V)),side=cl(l,-6,6)*.4;
  supTurn(s,T.h+cl(Math.atan2(l,40),-.35,.35),.4,dt);s.x+=(cos(s.h)*v-n*side)*dt;s.y+=(sin(s.h)*v+c*side)*dt;
  if(d>25)return;p.t+=dt;
  if(fuel){const cap=fcap(Math.max(1,carriers().length)),a=Math.max(0,Math.min(p.left,p.am/SUP_FUEL_T*dt,cap-POOL.f));p.left-=a;POOL.f+=a;
   if(p.left<=.01){comm('me','Tiếp tế xong, +'+p.am+' nguyên liệu.','supe'+s.u,1,2);supLeave(s)}else if(POOL.f>=cap-.01){supRelease(s);p.st='idle'}}
  else{T.hp=Math.min(T.mx,T.hp+p.rate*dt);T.bn=0;
-  if(T.hp>=T.mx-.01||p.t>=SUP_FIX_MAX){p.fixed=(p.fixed||0)+1;comm('me','Đã sửa xong '+(T.nm||'tàu')+'.','supe'+s.u+'_'+p.fixed,1,2);supRelease(s);p.st='in'}}}
+  if(T.hp>=T.mx-.01||p.t>=SUP_FIX_MAX){p.fixed=(p.fixed||0)+1;modFix(T);comm('me','Đã sửa xong '+(T.nm||'tàu')+'.','supe'+s.u+'_'+p.fixed,1,2);supRelease(s);p.st='in'}}}
 // Tàu đang được tiếp tế/sửa: giữ nguyên hướng và tốc độ, xong mới đuổi theo đội hình.
 const isHeld=T=>!!T.dk&&[0,1].some(i=>{const d=supOcc(T,i);return d&&d.sup.st=='dock'});
 function rejoin(s,dt,FM){if(isHeld(s)){if(!s.svh){s.svh=1;s.cv0=hyp(s.hx||0,s.hy||0)}s.x+=cos(s.h)*s.cv0*dt;s.y+=sin(s.h)*s.cv0*dt;return}
@@ -793,7 +807,7 @@ function gunTick(s,M,dt,hs){const G=GN[s.t],D=DS[s.t];if(!G||s.sup||!D||!D.tur)r
   D.tur.forEach((f,i)=>tl.push({i,f,main:1,w:mains.length?mains[Math.min(mains.length-1,Math.floor(i*mains.length/nT))]:null,a:f<0?PI:0,cd:.5+R()*1.5,tg:null,ft:-9,bi:0,rt:0}));
   (D.sec||[]).forEach((f,k)=>tl.push({i:nT+k,f,main:0,w:secs[0]||null,a:f<0?PI:0,cd:.5+R()*1.5,tg:null,ft:-9,bi:0,rt:0}));
   for(const t of tl)t.n=t.w?tl.filter(u=>u.w===t.w).length:1;st.gn=tl}
- const K=S.L/520,c=cos(s.h),sn=sin(s.h),jam=T<(s.tjam||0),rot={dd:2.6,ca:2,bb:1.3}[s.t]||2;
+ const K=S.L/520,c=cos(s.h),sn=sin(s.h),rot={dd:2.6,ca:2,bb:1.3}[s.t]||2;
  if((st.nt=(st.nt||0)-dt)<=0){st.nt=.3+R()*.1;let nd=810000,nn=null;for(const q of hs){const d2=(q.x-s.x)*(q.x-s.x)+(q.y-s.y)*(q.y-s.y);if(d2<nd){nd=d2;nn=q}}st.near=nn}
  let near=st.near;if(near&&(near.sink||(near.e&&!near.vis)))near=null;
  for(const t of st.gn){const w=t.w,cx=s.x+K*c*t.f*520,cy=s.y+K*sn*t.f*520,r0=w?w.rg*(s.e?.8:stc(s)?1.3:.8):0;
@@ -803,8 +817,8 @@ function gunTick(s,M,dt,hs){const G=GN[s.t],D=DS[s.t];if(!G||s.sup||!D||!D.tur)r
   const goal=q?nrm(Math.atan2(q.y-cy,q.x-cx)-s.h):near?nrm(Math.atan2(near.y-cy,near.x-cx)-s.h):(t.f<0?PI:0)+sin(T*.5+t.i*1.7)*.4;
   t.a=nrm(t.a+cl(nrm(goal-t.a),-rot*dt,rot*dt));
   if(t.cd>0)t.cd-=dt;
-  if(!w||!q||jam||t.cd>0||Math.abs(nrm(goal-t.a))>.1)continue;
-  const j=t.bi++,mz=gunMuz(s,t,j),mx=mz[0],my=mz[1],big=s.t=='bb'&&w.k=='main',dT=hyp(q.x-s.x,q.y-s.y),ds=10+dT*.22,hit=R()<cl(.8-.5*(w.ac?.65:1)*dT/r0,.2,.8),vs=big?250:210,tl=hyp(q.x-mx,q.y-my)/vs,lx=q.x+cos(q.h)*(q.v||0)*tl,ly=q.y+sin(q.h)*(q.v||0)*tl,ex=hit?lx:lx+(R()-.5)*ds*2,ey=hit?ly:ly+(R()-.5)*ds*2;
+  if(!w||!q||T<(t.jt||0)||t.cd>0||Math.abs(nrm(goal-t.a))>.1)continue;
+  const j=t.bi++,mz=gunMuz(s,t,j),mx=mz[0],my=mz[1],big=s.t=='bb'&&w.k=='main',dT=hyp(q.x-s.x,q.y-s.y),ds=10+dT*.22,hit=R()<cl(.8-.5*(w.ac?.65:1)*dT/r0,.2,.8),vs=big?250:210,tl=hyp(q.x-mx,q.y-my)/vs,lx=q.x+cos(q.h)*(q.v||0)*tl,ly=q.y+sin(q.h)*(q.v||0)*tl,ho=(R()-.5)*.8*SH[q.t].L,hq=(R()-.5)*.7*SH[q.t].w,ex=hit?lx+cos(q.h)*ho-sin(q.h)*hq:lx+(R()-.5)*ds*2,ey=hit?ly+sin(q.h)*ho+cos(q.h)*hq:ly+(R()-.5)*ds*2;
   t.cd=w.iv*t.n*(.9+R()*.2);t.ft=T;s.gt=q;
   if(!s.e&&!s.sup){const f=w.k=='sec'?.04:.15/w.c;POOL.f=Math.max(0,POOL.f-f);FA+=f}
   shl.push({x0:mx,y0:my,x1:ex,y1:ey,tg:q,hit,t:0,ft:Math.max(.3,hyp(ex-mx,ey-my)/(big?250:210)),e:s.e,dm:w.dm*(s.e?.7:1),src:s,big,he:w.fi?1:0,fi:w.fi||0});
@@ -870,7 +884,7 @@ function aaTick(s,S,M,dt,pl){const st=msOf(s);
   if(st.av!==M||!st.aa){const ws=aaWs(M),G=aaGeo(s,ws);st.av=M;st.ag=G;
    st.aa=G.m.map(m=>{const b=ws[m.wi];return{m,w:[b],mr:b.k=='flak'?b.rg*1.8:b.rg,ua:PI/2,cd:0,mg:b.mg,tg:null,rt:R()*.3,bi:0,ft:-9,fe:0,lock:0,idle:9,jit:0}})}
   if(st.rest&&!pl.length)return;let rest=true;const K=S.L/520,c=cos(s.h),sn=sin(s.h);
-  for(const a of st.aa){const b=a.w[0];if(!b)continue;const m=a.m,fl=b.k=='flak',cx=s.x+K*(c*m.x-sn*m.y),cy=s.y+K*(sn*m.x+c*m.y);let p=a.tg,dist=0,ok=false;
+  for(const a of st.aa){const b=a.w[0];if(!b)continue;if(T<(a.jt||0)){a.tg=null;continue}const m=a.m,fl=b.k=='flak',cx=s.x+K*(c*m.x-sn*m.y),cy=s.y+K*(sn*m.x+c*m.y);let p=a.tg,dist=0,ok=false;
    if(p&&(p.dying||p.dead))p=null;
    a.rt-=dt;if(a.rt<=0&&T>=a.lock){a.rt=p?.6+R()*.4:.12+R()*.08;const q=aaPick(a,pl,cx,cy,s,fl);if(q)p=q}
    a.tg=p;
@@ -955,22 +969,6 @@ function vbPlay(it){const sc=it.sc;if(!sc.n.every(vbHas))return;
 function vbTick(){if(SCH.length){if(T<BT.mute)SCH=SCH.filter(it=>!it.fun);SCH=SCH.filter(it=>T<=it.exp);if(!BT.fight&&!cq.length&&!(T-BT.rp<6)){const i=SCH.findIndex(it=>T>=it.at&&!(it.calm&&BT.fight));if(i>=0)vbPlay(SCH.splice(i,1)[0])}}}
 
 // --- kịch bản: [người nói, câu thoại]. Người nói: me, air, ps/pf/pb/pt (phi công), dd/ca/bb (tàu thật trong hạm đội)
-const VB_FAM=[
- vbS('',['air','Hạm trưởng, xong trận rồi, em gọi về nhà được không ạ? Mẹ em đang chờ tin.'],['me','Được chứ. Nhắn mẹ là con khoẻ, ăn đủ ba bữa nhé.']),
- vbS('dd',['dd','Trận vừa rồi làm em nhớ con gái ở nhà quá.'],['me','Cháu mấy tuổi rồi nhỉ?'],['dd','Dạ sáu tuổi, hôm trước còn vẽ tàu mình tặng em đó.']),
- vbS('ca',['ca','Hạm trưởng, ở nhà có ai đợi anh không?'],['me','Có mẹ với em gái. Về là nó đòi quà liền.'],['ca','Vậy mình giữ tàu nguyên vẹn mà về nhé.']),
- vbS('',['air','Gia đình hạm trưởng khoẻ chứ ạ?'],['me','Khoẻ cả, cảm ơn cậu. Còn nhà cậu?'],['air','Thằng cu nhà tôi mới biết đi, ngã suốt ngày.']),
- vbS('dd',['dd','Em vừa nhớ mai là sinh nhật bố em.'],['me','Vậy mình về sớm. Nhớ mua cho ông cái bánh.']),
- vbS('',['pf','Xong trận rồi, em muốn gọi cho ba mẹ một cái.'],['air','Được. Nhớ nói là mọi chuyện bình an nhé.']),
- vbS('',['ps','Nhà em vừa gửi ảnh, con mèo đẻ bốn chú mèo con.'],['me','Ha ha, phi đội có thêm bốn thành viên rồi.']),
- vbS('ca,dd',['ca','Này khu trục, nhà cậu ở đâu vậy?'],['dd','Ngoài cảng nhỏ phía Nam, nhà có vườn xoài.'],['ca','Về thì cho tôi ghé ăn xoài nhé!'])];
-const VB_LOVE=[
- vbS('',['pf','Báo cáo, ra khơi lâu quá em nhớ người yêu muốn xỉu.'],['air','Bình tĩnh, về nhà còn gặp người ta.'],['pf','Dạ, em mà trầy xước là cô ấy mắng chết.']),
- vbS('dd',['dd','Hạm trưởng, nghe đồn có người đang viết thư tình trong giờ trực.'],['me','Ai cho phép viết thư trong giờ trực?'],['dd','Dạ, thư gửi bằng chim hải âu ạ.']),
- vbS('',['air','Trăng đêm nay đẹp quá, tự nhiên nhớ người cũ.'],['me','Đang trực mà nhớ người cũ hả? Tập trung phía trước nào.']),
- vbS('',['pt','Nếu em về lành lặn, em sẽ cầu hôn cô ấy.'],['me','Vậy thả ngư lôi cho chuẩn, còn về dự đám cưới.'],['pt','Rõ, thưa hạm trưởng!']),
- vbS('ca,dd',['dd','Chị tuần dương ơi, chị đi chậm lại một chút cho em theo kịp.'],['ca','Cậu chỉ giỏi viện cớ thôi.'],['me','Hai người giữ cự ly đội hình giùm tôi.']),
- vbS('',['ps','Nếu em mất liên lạc, nhắn cô ấy là em đi ngắm cá voi nhé.'],['air','Không có chuyện mất liên lạc. Bay về ăn tối đi.'])];
 const VB_SAD=[
  vbS('',['me','Một tàu đã nằm lại giữa biển. Chúng ta sẽ nhớ họ.'],['air','Em sẽ viết thư cho gia đình các thuỷ thủ ạ.']),
  vbS('',['air','Trời tối quá, em cứ nghĩ tới những người không về.'],['me','Họ đi trước vì chúng ta. Mình phải sống cho xứng đáng.']),
@@ -995,10 +993,6 @@ const VB_TIPS=[
  vbS('',['me','Mẹo: chạm vào tàu để đổi cấu hình, AA liên thanh xả vệt đạn vàng liên tục.']),
  vbS('',['air','Mẹo: đánh chìm tàu sân bay địch thì nhóm đó hết máy bay.']),
  vbS('',['ps','Mẹo vui: cá heo hay bơi theo tàu, thuỷ thủ bảo đó là điềm may!'])];
-const VB_HEALTH=[
- vbS('ca',['me','Các tàu báo cáo sức khoẻ thuỷ thủ đoàn nào.'],['ca','Tuần dương đủ quân số, ai cũng khoẻ ạ!']),
- vbS('dd',['dd','Khu trục khoẻ cả, ăn xong bữa nhẹ rồi ạ!'],['me','Tốt. Giữ sức, đường còn dài.']),
- vbS('',['air','Hạm trưởng ngủ có ngon không ạ?'],['me','Cũng được, sóng ru nhẹ lắm. Còn cậu?'],['air','Dạ, em ngủ như em bé.'])];
 const VB_WIN=[
  vbS('',['air','Chúc mừng hạm trưởng! Trận này ta thắng đẹp, không mất tàu nào.'],['me','Cảm ơn toàn đội, ai cũng làm rất tốt!']),
  vbS('',['pf','Chúc mừng chiến thắng! Em mời anh em ly nước chanh.'],['me','Nhớ uống đủ nước, mai còn bay.']),
@@ -1009,26 +1003,203 @@ const VB_CHEER=['Trúng rồi! Chúc mừng hạm trưởng, đòn đẹp lắm!
  VB_FWME=['Tàu chỉ huy sắp chìm! Cảm ơn toàn hạm đội đã đồng hành!','Mọi người rút lui đi. Cảm ơn tất cả, tạm biệt!'],
  VB_FWEND=['Tạm biệt hạm trưởng! Nhờ nhắn gia đình là tôi không hối tiếc.','Tàu tôi chìm rồi, mọi người ráng giữ đội hình. Tạm biệt!','Cảm ơn đã đồng hành. Hẹn gặp ở bến cảng bên kia.'];
 
+// ======================================================
+// 40 KỊCH BẢN HỘI THOẠI BỔ SUNG
+// Dùng cú pháp vbS() đang có trong game.
+// ======================================================
+
+// 16–20: Tình huống chiến đấu, phối hợp
+const VB_BATTLE_EXTRA = [
+ vbS('', ['ps','Radar đang có quá nhiều tín hiệu. Tôi không chắc cái nào là mục tiêu thật.'], ['me','Đừng đoán. Xác minh trước khi dẫn máy bay vào.']),
+ vbS('', ['pf','Tôi thấy khói phía mạn phải! Không xác định được tàu nào.'], ['air','Giữ độ cao, tôi đang kiểm tra.']),
+ vbS('dd', ['dd','Tôi không thích hướng tiếp cận này.'], ['me','Lý do?'], ['dd','Nếu tiến thêm, chúng ta sẽ nằm ngay trước mũi pháo của chúng.']),
+ vbS('', ['pt','Ngư lôi đã thả. Tôi phải rời khu vực ngay!'], ['air','Đã rõ. Đừng quay lại chỉ để kiểm tra kết quả.']),
+ vbS('ca', ['ca','Tàu bên cạnh đang bị đánh!'], ['me','Giữ đội hình. Đừng tự ý tách ra.'], ['ca','Rõ. Nhưng tôi không muốn bỏ mặc họ.'])
+];
+
+// 21–25: Sau trận, nhẹ nhõm và tiếc nuối
+const VB_AFTER_EXTRA = [
+ vbS('', ['air','Cuối cùng cũng được nghe tiếng động cơ tắt.'], ['me','Cậu mệt rồi. Nghỉ đi.'], ['air','Vâng. Hôm nay tôi muốn ngủ một giấc thật dài.']),
+ vbS('dd', ['dd','Chúng ta đã thắng, nhưng con tàu bên cạnh không về cùng được.'], ['me','Tôi biết. Đừng quên những người đã ở lại.']),
+ vbS('', ['pf','Tôi cứ nghĩ mình sẽ vui hơn sau khi thắng trận.'], ['ps','Có lẽ phải mất một lúc mới cảm nhận được.']),
+ vbS('bb', ['bb','Tôi đã kiểm tra lại danh sách thủy thủ. Tất cả người còn lại đều đã được điểm danh.'], ['me','Cảm ơn cậu. Làm tốt lắm.']),
+ vbS('ca', ['ca','Lần sau tôi muốn được ra khơi mà không phải bắn phát nào.'], ['dd','Tôi cũng vậy.'])
+];
+
+// 26–30: Chỉ huy, kỷ luật, trách nhiệm
+const VB_COMMAND_EXTRA = [
+ vbS('', ['me','Tình hình nhiên liệu thế nào?'], ['air','Đủ cho nhiệm vụ hiện tại, nhưng không nên kéo dài quá lâu.'], ['me','Đã rõ. Không ai được tự ý kéo dài chuyến bay.']),
+ vbS('dd', ['dd','Tôi muốn tiến lên phía trước để che cho đội hình.'], ['me','Chỉ tiến khi có lệnh. Tôi không cần thêm một con tàu bị mất vì nóng vội.']),
+ vbS('ca', ['ca','Tôi có thể chịu thêm vài phát bắn nữa.'], ['me','Không phải nhiệm vụ của cậu là chứng minh mình chịu đòn giỏi đến đâu.']),
+ vbS('', ['ps','Đội hình đang bị kéo giãn.'], ['me','Báo các đội giảm tốc, chờ nhau. Không để một đơn vị bị bỏ lại.']),
+ vbS('bb', ['bb','Tôi đã kiểm tra lại hệ thống. Chưa có lỗi nghiêm trọng.'], ['me','Tốt. Nhưng cứ tiếp tục theo dõi, đừng chủ quan.'])
+];
+
+// 31–35: Phi công, trinh sát, nhiệm vụ trên không
+const VB_AIR_EXTRA = [
+ vbS('', ['pf','Mây thấp quá. Tầm nhìn bị hạn chế.'], ['air','Đừng cố hạ thấp thêm. Giữ khoảng cách an toàn.']),
+ vbS('', ['pt','Tôi đã nhìn thấy mục tiêu, nhưng chưa có góc thả tốt.'], ['me','Kiên nhẫn. Một lần tiếp cận tốt hơn hai lần liều lĩnh.']),
+ vbS('', ['pb','Có dấu hiệu máy bay địch ở xa. Tôi chưa xác định được số lượng.'], ['air','Tiếp tục quan sát, không được tự ý đuổi theo.']),
+ vbS('', ['ps','Tôi thấy một vùng khói lớn phía chân trời.'], ['me','Đánh dấu vị trí. Chưa xác nhận thì chưa được kết luận.']),
+ vbS('', ['pf','Tôi đã về tới khu vực hạm đội. Xin phép hạ cánh.'], ['air','Đã rõ. Kiểm tra nhiên liệu và tình trạng máy bay trước khi nghỉ.'])
+];
+
+// ======================================================
+// 60 CÂU BÁO CÁO / THÔNG BÁO
+// Mỗi nhóm 5 câu.
+// ======================================================
+
+const VB_REPORT_EXTRA = {
+ // 01–05: Phát hiện địch
+ contact: [
+  'Radar vừa bắt được một tín hiệu lạ.',
+  'Có mục tiêu chưa xác định ở phía chân trời.',
+  'Phát hiện nhiều tín hiệu di chuyển ngoài vùng tuần tra.',
+  'Trinh sát báo có tàu lạ đang tiến vào khu vực.',
+  'Có dấu hiệu hoạt động của đối phương. Đề nghị xác minh.'
+ ],
+
+ // 06–10: Xác định mục tiêu
+ identify: [
+  'Đã xác nhận mục tiêu là tàu chiến đối phương.',
+  'Mục tiêu có vẻ là một đơn vị hộ tống.',
+  'Phát hiện tàu cỡ lớn trong đội hình địch.',
+  'Có khả năng đối phương đang bảo vệ một tàu sân bay.',
+  'Đã xác định được hướng di chuyển của đội hình địch.'
+ ],
+
+ // 11–15: Địch tiếp cận
+ approach: [
+  'Đội hình địch đang thu hẹp khoảng cách.',
+  'Mục tiêu đang tiến về phía hạm đội ta.',
+  'Địch có dấu hiệu đổi hướng tiếp cận.',
+  'Khoảng cách đang giảm nhanh. Các tàu chú ý.',
+  'Đội hình đối phương đã tiến vào vùng nguy hiểm.'
+ ],
+
+ // 16–20: Xuất kích
+ launch: [
+  'Phi đội đã nhận lệnh xuất kích.',
+  'Máy bay đang rời boong tàu.',
+  'Các đội bay đã vào vị trí triển khai.',
+  'Đợt xuất kích mới đã bắt đầu.',
+  'Phi đội đang tiến về khu vực nhiệm vụ.'
+ ],
+
+ // 21–25: Tiếp cận mục tiêu
+ airApproach: [
+  'Phi công đang tiếp cận mục tiêu.',
+  'Đội bay đã vào khu vực tác chiến.',
+  'Mục tiêu đã nằm trong tầm quan sát.',
+  'Phi đội đang tìm góc tiếp cận an toàn.',
+  'Đội bay đang tiến vào hướng công kích.'
+ ],
+
+ // 26–30: Giao chiến
+ combat: [
+  'Đã nổ súng! Các đơn vị giữ đội hình.',
+  'Đối phương đang khai hỏa về phía ta.',
+  'Giao chiến đã bắt đầu ở khu vực phía trước.',
+  'Nhiều mục tiêu đã bước vào tầm bắn.',
+  'Các tàu duy trì cảnh giới và phối hợp hỏa lực.'
+ ],
+
+ // 31–35: Tàu bị hư hại
+ damage: [
+  'Tàu bị trúng đạn, đang đánh giá thiệt hại.',
+  'Phát hiện hư hại ở phần thân tàu.',
+  'Một số hệ thống trên tàu đã bị ảnh hưởng.',
+  'Tốc độ tàu giảm sau khi trúng đòn.',
+  'Đội sửa chữa đang xử lý hư hại.'
+ ],
+
+ // 36–40: Nguy cấp
+ critical: [
+  'Tàu đang ở tình trạng nguy cấp! Cần hỗ trợ!',
+  'Khả năng chiến đấu suy giảm nghiêm trọng!',
+  'Tàu không thể chịu thêm nhiều đòn đánh!',
+  'Đề nghị các đơn vị gần nhất hỗ trợ và che chắn!',
+  'Tình trạng con tàu đang xấu đi nhanh chóng!'
+ ],
+
+ // 41–45: Phòng không và máy bay địch
+ airThreat: [
+  'Phát hiện máy bay địch đang áp sát!',
+  'Có mục tiêu bay tiến vào vùng phòng không.',
+  'Phòng không chuyển sang trạng thái cảnh giới.',
+  'Máy bay đối phương đang hướng về hạm đội.',
+  'Đề nghị các tàu tăng cường cảnh giới trên không.'
+ ],
+
+ // 46–50: Rút lui và trở về
+ retreat: [
+  'Đội bay đã bắt đầu rút khỏi khu vực.',
+  'Các đơn vị đang quay về đội hình chính.',
+  'Địch đang rời khỏi tầm quan sát.',
+  'Đội hình ta đang tái tổ chức sau giao chiến.',
+  'Máy bay đang trở về tàu mẹ.'
+ ],
+
+ // 51–55: Chiến thắng
+ victory: [
+  'Mục tiêu đối phương đã bị đánh chìm!',
+  'Một đơn vị địch đã bị loại khỏi vòng chiến.',
+  'Đội hình địch đang tan rã.',
+  'Hạm đội đã giành được ưu thế trong khu vực.',
+  'Nhiệm vụ hoàn thành. Các đơn vị báo cáo tình trạng.'
+ ],
+
+ // 56–60: Tổn thất
+ loss: [
+  'Một đơn vị của ta đã mất liên lạc.',
+  'Xác nhận một tàu không còn khả năng tiếp tục chiến đấu.',
+  'Một đội bay chưa trở về đúng thời hạn.',
+  'Đã ghi nhận tổn thất. Các đơn vị còn lại giữ đội hình.',
+  'Toàn hạm đội chú ý: kiểm tra quân số và tình trạng đơn vị.'
+ ]
+};
+
+// ===== Hàm phát báo cáo bổ sung =====
+// Phát trực tiếp qua comm() (không qua vbSched) để vẫn nói được lúc đang giao chiến.
+// Mỗi nhóm có đồng hồ chờ riêng (gap, giây) để không bị spam.
+function vbExtraReport(key,spk,pri,gap){const L=VB_REPORT_EXTRA[key];if(!L||!L.length)return;comm(spk||'air',vbR(L),'x'+key,gap||12,pri||0)}
+function vbContact(s){const b=dirName(Math.atan2(s.y-me.y,s.x-me.x)),d=hyp(s.x-me.x,s.y-me.y)|0;
+ comm('rad',R()<.5?'Tín hiệu lạ, nhiều mục tiêu, hướng '+b+', cách '+d+'m.':vbR(VB_REPORT_EXTRA.contact)+' Hướng '+b+', cách '+d+'m.')}
+// % máu trung bình của các tàu cùng loại (không tính tàu hỗ trợ / tàu đang tới)
+function vbStat(t){const a=mine().filter(q=>q.t==t&&!q.sup&&!q.join),mx=a.reduce((s,q)=>s+q.mx,0)||1;return a.reduce((s,q)=>s+q.hp,0)/mx}
+const vbCond=r=>r>=.95?'nguyên vẹn':r>=.75?'hư hại nhẹ':r>=.5?'hư hại vừa':r>=.3?'hư hại nặng':'nguy cấp',
+ vbFuel=r=>r>=.7?'còn đầy đủ':r>=.4?'còn khá':r>=.2?'hơi thấp':'sắp cạn';
+// Thoại chiến thuật: vbPlay bị chặn khi đang giao chiến nên các kịch bản này được xếp thẳng vào hàng đợi (ưu tiên 1), cách nhau 18-28 giây.
+function vbTac(){if(T<(BT.tac||0)||cq.length)return;
+ const air=planes.some(p=>!p.e&&!p.dying&&!p.dead),pool=[...VB_BATTLE_EXTRA,...(air?VB_AIR_EXTRA:[]),...VB_COMMAND_EXTRA].filter(s=>air||!s.l.some(x=>x[0].length==2&&x[0][0]=='p')),sc=vbPick(pool);
+ if(!sc)return;BT.tac=T+18+R()*10;const m={};
+ for(const[t,x]of sc.l){const w=vbWho(t,m);if(!w)continue;comm(w,typeof x=='function'?x():x,null,0,1)}}
+
 function hitReport(s,d){if(s.e||s.sup||d<3||s.hp<=0)return;const r=s.hp/s.mx,l=r<.15?3:r<.3?2:r<.6?1:0,hw=s.hw||0,p=Math.round(r*100);
  if(l>hw){s.hw=l;
   if(l==3){s.fw=1;comm(s,vbR(s==me?VB_FWME:VB_FWPRE),null,0,2)}
-  else if(l==2)comm(s,vbR(['Hư hại nặng, còn '+p+'%!','Trúng nhiều đòn, còn '+p+'%! Em hơi sợ nhưng còn bắn được!','Hư hại nặng, còn '+p+'%! Cần che chắn gấp!']),null,0,1)
-  else comm(s,vbR(['Hư hại, còn '+p+'%.','Trúng đạn, còn '+p+'%. Vẫn giữ được!','Hư hại nhẹ, còn '+p+'%.']),null,0,0)}
+  else if(l==2)comm(s,R()<.5?vbR(VB_REPORT_EXTRA.critical):vbR(['Hư hại nặng, còn '+p+'%!','Trúng nhiều đòn, còn '+p+'%! Em hơi sợ nhưng còn bắn được!','Hư hại nặng, còn '+p+'%! Cần che chắn gấp!']),null,0,1)
+  else comm(s,R()<.5?vbR(VB_REPORT_EXTRA.damage):vbR(['Hư hại, còn '+p+'%.','Trúng đạn, còn '+p+'%. Vẫn giữ được!','Hư hại nhẹ, còn '+p+'%.']),null,0,0)}
  else s.hw=l}
 function vbKill(s){BT.k++;BT.t=Math.max(BT.t,8);BT.last=T;const big=s.t=='cv'||s.t=='bb';
- if(big||R()<.6){const k=vbAny(['air','pf','pt','pb','dd','ca']);vbSched(1.8,vbS(k,[k,vbR(big?VB_CHEERB:VB_CHEER)]))}}
-function vbLoss(s){BT.mute=T+110;BT.l++;BT.t=Math.max(BT.t,8);BT.last=T;if(!s.fw)comm(s,vbR(VB_FWEND),null,0,2);}
+ if(big||R()<.6){const k=vbAny(['air','pf','pt','pb','dd','ca']);vbSched(1.8,vbS(k,[k,vbR(big?VB_CHEERB:VB_CHEER)]))}
+ if(R()<.5)vbExtraReport('victory','air',1,8)}
+function vbLoss(s){BT.mute=T+110;BT.l++;BT.t=Math.max(BT.t,8);BT.last=T;if(!s.fw)comm(s,vbR(VB_FWEND),null,0,2);vbExtraReport('loss','air',2,6)}
 function vbSquad(q){if(!q)return;if(q.kills>1&&q.back)vbSched(2.5,vbS('',['p'+vbR(['f','b','t']),'Hạ '+q.kills+' địch! Anh em ăn mừng thôi!']));
  else if(q.n>1&&q.back<q.n/2)vbSched(8,vbPick(VB_SADAIR),{calm:1})}
 function vbGo(k,i){if(T-BT.go<10)return;BT.go=T;vbSched(2.2,vbS('',['p'+(k||'f'),vbR(['Đội '+(i+1)+' tách khỏi hạm đội, bay vào vị trí!','Đội '+(i+1)+' rời đội hình, theo hướng đã chọn!','Đội '+(i+1)+' tách đội lẻ, bắt đầu hành trình!'])]))}
 function vbAfter(){const k=BT.k,l=BT.l,t=BT.t;BT.k=BT.l=0;BT.t=0;if(t<8&&!k&&!l)return;
+ if(k||l)vbExtraReport('retreat','air',0,10);
  if(l)vbSched(10+R()*10,vbPick(VB_SAD),{calm:1});
- else if(k){vbSched(3+R()*2,vbPick(VB_WIN));vbSched(11+R()*9,vbPick(VB_FAM),{calm:1,fun:1});if(R()<.4)vbSched(32+R()*10,vbPick(VB_LOVE),{calm:1,fun:1})}
+ else if(k){vbSched(3+R()*2,vbPick([...VB_WIN,...VB_AFTER_EXTRA]));}
  else vbSched(4,vbS('',['air','Địch đã khuất tầm. Giữ đội hình, cẩn thận.']))}
 function vibe(dt){vbTick();if((BT.tk-=dt)>0)return;BT.tk=.5;if(!me||me.sink)return;
  const fs=ships.filter(q=>q.e&&!q.sink&&(q.vis||q.blip)),ep=planes.some(p=>p.e&&p.k!='s'&&!p.dying&&!p.dead&&p.vis);
  BT.fight=fs.length||ep?1:0;BT.sf=fs.some(q=>q.vis)&&mine().some(q=>stc(q));if(BT.fight)dropChat();
  if(BT.fight){BT.in=1;BT.t+=.5;BT.last=T}else if(BT.in&&T-BT.last>6){BT.in=0;vbAfter()}
+ if(!BT.fight)BT.cb=0;else if(!BT.cb&&shl.some(q=>q.dm>0)){BT.cb=1;vbExtraReport('combat','air',1,25)}
+ if(BT.fight&&BT.t>=6)vbTac();
+ for(const p of planes){if(p.e||p.dying||p.dead||p.k=='s'||!sqs[p.sq]||sqs[p.sq].ap)continue;if(ships.some(q=>q.e&&!q.sink&&hyp(p.x-q.x,p.y-q.y)<650)){sqs[p.sq].ap=1;comm('p'+p.k,vbR(VB_REPORT_EXTRA.airApproach),'ap'+p.sq,20,1)}}
  // phi công báo khi đã thấy tàu địch
  for(const p of planes){if(p.e||p.dying||p.dead||p.k=='s'||!sqs[p.sq])continue;
   for(const q of ships){if(!q.e||q.sink||q.pseen)continue;if(hyp(p.x-q.x,p.y-q.y)<300){q.pseen=1;
@@ -1043,15 +1214,14 @@ function vibe(dt){vbTick();if((BT.tk-=dt)>0)return;BT.tk=.5;if(!me||me.sink)retu
  // đổi buổi trong ngày
  if(phase!=BT.ph){const o=BT.ph;BT.ph=phase;if(o){
   if(phase=='Bình minh')vbSched(3,vbS('',['me','Chào buổi sáng toàn hạm đội! Mọi người khoẻ chứ?'],['air','Phi công khoẻ cả, hạm trưởng! Sẵn sàng làm việc!']),{calm:1});
-  else if(phase=='Hoàng hôn')vbSched(3,vbS('',['air','Hoàng hôn đẹp quá hạm trưởng ạ. Nhớ nhà thật.'],['me','Ráng chiều nào cũng đẹp. Cố lên, mình sắp đi hết ngày.']),{calm:1});
   else if(phase=='Ban đêm'){vbSched(3,vbS('',['air','Trời tối rồi, nhớ bật đèn hiệu và tăng cảnh giác nhé.']),{calm:1});if(R()<.5)vbSched(14,vbPick(VB_FEAR),{calm:1})}}}}
-function chat(dt){if((sitT-=dt)>0||T<BT.mute||!idle()||cq.length||BT.fight||SCH.length)return;sitT=dayF(T)>12?75+R()*45:32+R()*18;const r=R(),sc=vbPick(r<.58?VB_TIPS:r<.84?VB_LOVE:VB_HEALTH);if(!sc)return;vbPlay({sc,map:{},pri:0});tipI++}
+function chat(dt){if((sitT-=dt)>0||T<BT.mute||!idle()||cq.length||BT.fight||SCH.length)return;sitT=dayF(T)>12?75+R()*45:32+R()*18;const sc=vbPick(VB_TIPS);if(!sc)return;vbPlay({sc,map:{},pri:0});tipI++}
 // Mở đầu: vào vị trí, điều tra, hỏi thăm sức khoẻ, tách đội lẻ
 function introTalk(){tut=[];SCH=[];
  const I=[[1.5,vbS('',['me','Chào buổi sáng toàn hạm đội! Vào vị trí, bắt đầu hành trình điều tra!'])],
   [7,vbS('',['air',()=>'Báo cáo đội hình: '+vbFleet().length+' tàu đã vào vị trí, đội hình '+(FF[ff]?FF[ff][0].toLowerCase():'ổn định')+'.'])],
-  [13,vbS('ca',['me','Các tàu báo cáo sức khoẻ thuỷ thủ đoàn nào.'],['ca','Tuần dương đủ quân số, ai cũng khoẻ ạ!'])],
-  [20,vbS('dd',['dd','Khu trục khoẻ cả, ăn sáng xong từ lâu rồi ạ!'],['me','Tốt. Giữ sức, hôm nay còn dài.'])],
+  [13,vbS('ca',['me','Các tàu báo cáo tình trạng.'],['ca',()=>'Thân tàu '+vbCond(vbStat('ca'))+', máy móc và pháo bình thường.'])],
+  [20,vbS('dd',['dd',()=>'Thân tàu '+vbCond(vbStat('dd'))+', sẵn sàng chiến đấu.'],['me',()=>{const L=logi();return 'Soái hạm: thân tàu '+vbCond(me.hp/me.mx)+', nguyên liệu '+vbFuel(L.f/L.fm)+', '+carriers().reduce((m,q)=>m+total(q),0)+' máy bay sẵn sàng.'}])],
   [27,vbS('',['rad','Radar sẽ chỉ báo khi có tín hiệu lạ. Thấy chấm thì chạm vào để cử trinh sát (Đội 1).'])],
   [34,vbS('',['air','Đội 2 giữ hạm đội, Đội 3 tấn công. Bấm ✎ để soạn đội.'])],
   [41,vbS('dd',['dd','Khu trục xin tách đội lẻ làm tiền tiêu phía trước nhé.'],['me','Đồng ý. Giữ liên lạc, đừng đi quá xa.'])],
@@ -1069,7 +1239,7 @@ function plane(e,k,home,x,y,dx,dy,f,r){const Q=PL[k],a=Math.atan2(y-home.y,x-hom
 function squad(e,k,home,x,y,f,num,load){const n=num||Math.min(PL[k].sq+1,k=='s'?1:1+(lv/2|0)),a=Math.atan2(y-home.y,x-home.x),c=cos(a),s=sin(a);
  for(let i=0;i<n;i++){const j=i-(n-1)/2,[u,v]=f=='v'?[-Math.abs(j)*10,j*13]:f=='n'?[0,j*(k=='s'?0:28)]:[-j*16,0];plane(e,k,home,x,y,c*u-s*v,s*u+c*v,f);
   const p=planes[planes.length-1];p.load=load||0;if(k=='b'&&load){p.ammo=1}if(k=='s'&&load)p.life*=1.6}}
-function send(x,y){if(me.sink)return;act();const tm=teams[sel],dist=hyp(x-me.x,y-me.y),cs=carriers().sort((a,b)=>(b==base)-(a==base)),list=[],why={},inf={};
+function send(x,y){if(me.sink)return;act();const tm=teams[sel],dist=hyp(x-me.x,y-me.y),cs=carriers().filter(h=>!deckOut(h)).sort((a,b)=>(b==base)-(a==base)),list=[],why={},inf={};
  for(const k in NAME){let want=tm.n[k];const I=inf[k]={out:0,rmax:0};for(const h of cs){const arr=h.hg[k];for(let i=0;i<arr.length&&want>0;){const r=arr[i],M=PM(k,r.cf),load=M.ld|0,fu=FUEL[k]*(k=='s'&&load?1.5:1),am=AMMO(k,load);
     if(dist>radius(k,r.cf)){I.out++;I.rmax=Math.max(I.rmax,radius(k,r.cf));i++;continue}
     if(POOL.f<fu+am*AMC){why[k]='hết nguyên liệu';break}arr.splice(i,1);if(T-spent.t>4)spent.v=0;spent.t=T;spent.v+=fu+am*AMC;POOL.f-=fu+am*AMC;want--;list.push({k,h,load,r})}}}
@@ -1078,6 +1248,7 @@ function send(x,y){if(me.sink)return;act();const tm=teams[sel],dist=hyp(x-me.x,y
  for(const k in NAME){const want=tm.n[k],got=list.filter(z=>z.k==k).length;if(!want||got>=want)continue;let any=0;
   if(inf[k].out){rs.add('mục tiêu quá xa');any=1}
   if(cs.some(h=>h.svc.some(z=>z.k==k))){rs.add('máy bay đang nạp');any=1}
+   if(carriers().some(deckOut)){rs.add('boong tàu sân bay hỏng');any=1}
   if(why[k]){rs.add('hết nguyên liệu');any=1}
   if(planes.some(p=>!p.e&&p.k==k&&!p.dead&&!p.dying&&cs.includes(p.home))){rs.add('máy bay đang bay');any=1}
   if(!any)rs.add('kho hết máy bay')}
@@ -1086,7 +1257,7 @@ function send(x,y){if(me.sink)return;act();const tm=teams[sel],dist=hyp(x-me.x,y
  if(rs.size)comm('air',(tot-list.length)+' máy bay của Đội '+(sel+1)+' chưa đi được vì '+wy+'.'+far,'ns2',2,2);
   const a=Math.atan2(y-me.y,x-me.x),c=cos(a),n=sin(a),f=tm.f,sid=++SQN;sqs[sid]={team:sel+1,n:list.length,lost:0,hurt:0,kills:0,back:0};
  list.forEach(({k,h,load,r},i)=>{const j=i-(list.length-1)/2,[u,v]=f=='v'?[-Math.abs(j)*10,j*13]:f=='n'?[0,j*22]:[-j*15,0];
-  plane(0,k,h,x,y,c*u-n*v,n*u+c*v,f,r);const p=planes[planes.length-1];p.sq=sid;p.load=load;if(k=='b'&&load){p.ammo=1}if(k=='s'&&load)p.life=p.max=p.max*1.4});mark={x,y,t:3};comm('air',(w=>'Đội '+(sel+1)+' xuất kích: '+list.length+(w>list.length?'/'+w:'')+' máy bay.')(Object.keys(NAME).reduce((a,k)=>a+tm.n[k],0)),0,0,2);vbGo(list[0]&&list[0].k,sel)}
+  plane(0,k,h,x,y,c*u-n*v,n*u+c*v,f,r);const p=planes[planes.length-1];p.sq=sid;p.load=load;if(k=='b'&&load){p.ammo=1}if(k=='s'&&load)p.life=p.max=p.max*1.4});mark={x,y,t:3};comm('air',(w=>'Đội '+(sel+1)+' xuất kích: '+list.length+(w>list.length?'/'+w:'')+' máy bay.')(Object.keys(NAME).reduce((a,k)=>a+tm.n[k],0)),0,0,2);vbGo(list[0]&&list[0].k,sel);if(R()<.6)vbExtraReport('launch','p'+list[0].k,0,15)}
 function down(p,z,lat){if(p.dying)return;p.dying=.01;if(!p.e&&sqs[p.sq])sqs[p.sq].lost++;if(!p.e&&p.k=='s')comm('air','Mất liên lạc với trinh sát.','sl',6);p.vx=cos(p.a)*p.v;p.vy=sin(p.a)*p.v;if(p.e){pts+=2;ekill(p)}p.fx=z;
  if(z=='tail')p.sd=R()<.5?-1:1;
  if(z=='wing'){const s=lat<0?-1:1,sc=PL[p.k].sc,nx=-sin(p.a)*s,ny=cos(p.a)*s;p.ws=p.wb=s;
@@ -1124,6 +1295,7 @@ function updPlane(p,dt){
  if(p.spr&&!p.run){if(p.ab===undefined){const cnt=[0,0,0];for(const q of planes)if(q!==p&&q.sq===p.sq&&q.k==p.k&&q.sty!==undefined&&!q.dead&&!q.dying)cnt[q.sty]++;let o=[0,1,2].filter(i=>cnt[i]<3);if(!o.length)o=[0,1,2];const lo=Math.min(...o.map(i=>cnt[i])),o2=o.filter(i=>cnt[i]==lo);p.sty=o2[R()*o2.length|0];const side=R()<.5?1:-1,lg=p.load?1.7:1;
   p.ab=Math.atan2(p.y-t.y,p.x-t.x)+side*[.2+R()*.25,.7+R()*.5,.12+R()*.2][p.sty];p.ar=[200,330,150][p.sty]*(.9+R()*.25)*lg;p.sm=[1,1,1.3][p.sty]}
   goal={x:t.x+cos(p.ab)*p.ar,y:t.y+sin(p.ab)*p.ar};if(hyp(goal.x-p.x,goal.y-p.y)<45)p.run=1}}
+ if(t&&t.t&&(p.k=='b'||p.k=='t')&&p.run&&!p.leave){if(p.apT!==t){p.apT=t;p.apl=[(R()-.5)*.8*SH[t.t].L,(R()-.5)*.6*SH[t.t].w]}const ca=cos(t.h),sa=sin(t.h),ld=p.k=='b'?(t.v||0)*.35:0;p.ap={x:t.x+ca*(p.apl[0]+ld)-sa*p.apl[1],y:t.y+sa*(p.apl[0]+ld)+ca*p.apl[1]};goal=p.ap}else p.ap=null;
  if(p.leave){goal=p.home;if(hyp(p.home.x-p.x,p.home.y-p.y)<20){p.dead=true;if(!p.e){if(sqs[p.sq])sqs[p.sq].back++;if(!p.home.sink)p.home.svc.push({k:p.k,t:Math.min(45,5+(p.dist||0)/100+(1-p.hp/p.hp0)*6),r:p.r})}}}
  else if(!t){goal={x:p.mx,y:p.my};if(p.wait||hyp(p.mx-p.x,p.my-p.y)<50){p.wait+=dt;if(p.wait>(p.k=='f'?22:p.k=='s'?30:8))p.leave=true}}
  if(p.xo&&!p.leave){goal=p.xo;if(hyp(p.xo.x-p.x,p.xo.y-p.y)<70||T>p.xt)p.leave=true}// ném bom xong: bay xuyên qua đội hình rồi mới vòng về
@@ -1132,13 +1304,13 @@ function updPlane(p,dt){
  if(p.away<=0)p.a+=cl(da,-tr*dt,tr*dt);
  if(p.k=='f'){if((p.jc=(p.jc||0)-dt)<=0){p.jc=.15;const bb=bul.find(b=>b.e!=p.e&&b.air&&hyp(b.x-p.x,b.y-p.y)<60&&(p.x-b.x)*b.vx+(p.y-b.y)*b.vy>0);if(bb){p.jk=T+.45;p.jd=R()<.5?1:-1}}if(T<(p.jk||0))p.a+=(p.jd||1)*2.4*dt}
  if(t){
-  if(p.kz&&t.t&&d<9){damage(t,p.k=='b'?260:200,'b');boom(p.x,p.y,24,3,FIRE,40);p.hp=0;down(p,'eng',0);return}
+  if(p.kz&&t.t&&d<9){damage(t,p.k=='b'?260:200,'b',p.x,p.y);boom(p.x,p.y,24,3,FIRE,40);p.hp=0;down(p,'eng',0);return}
   if(p.k=='f'){if(!air&&p.load&&p.ammo&&d<10){bombs.push({e:p.e,dm:60,x:p.x,y:p.y,vx:cos(p.a)*30,vy:sin(p.a)*30,l:.35});p.ammo=0;p.away=1.2}
    const wd=!(d<170&&Math.abs(da)<.2);if((!wd||(d<240&&Math.abs(da)<.6&&R()<.35))&&p.cd<=0){p.cd=.36/M.rf;p.gs=-(p.gs||1);const dm=(air?3.4*(p.e?.6:(1+.25*up.air)*(p.load?.7:1)):1)*M.dm*(wd?.5:.8);const gj=p.gi=(p.gi||0)+1,pm=pMuz(p,gj),rl=(R()-.5)*(wd?.35:.18)*(p.e?1:1-.3*A('acc'));const m=burst(3,pm[0],pm[1],p.a+rl,160,1.1,p.e,dm,p.e?'#ff9e40':'#fff176',0,1,{pl:p,j:gj,rel:rl});for(let i=bul.length-m;i<bul.length;i++)bul[i].sq=p.sq;p.cd=.12*m/M.rf}if(d<14&&p.away<=0)p.away=.9}
-  else if(p.k=='b'){const bk=(p.e?'e':'a')+p.sq+'b';if(p.run&&d<16*M.rd&&p.cd<=0&&p.ammo&&Math.abs(da)<.4&&(T-(TD[bk]||-9)>.7||TD[bk]>T)){TD[bk]=T;bombs.push({e:p.e,fi:M.fi||0,rr:M.rd||1,dm:(p.load?450:120)*M.dm,x:p.x,y:p.y,vx:cos(p.a)*30,vy:sin(p.a)*30,l:.35});p.cd=1.5;if(!--p.ammo){p.xo={x:p.x+cos(p.a)*450,y:p.y+sin(p.a)*450};p.xt=T+10}p.away=1.3}}
-  else{const ld=p.load?1:0,lead=t.v?t.v*d/(48*(M.ts||1)):0,ta=Math.atan2(t.y+sin(t.h)*lead-p.y,t.x+cos(t.h)*lead-p.x);const tk=(p.e?'e':'a')+p.sq;if(p.run&&d<(ld?480:240)*M.rd*(p.dr||(p.dr=.75+R()*.35))&&Math.abs(nrm(ta-p.a))<(ld?.25:.2)&&(T-(TD[tk]||-9)>.9||TD[tk]>T)){TD[tk]=T;torp.push({e:p.e,v:48*(M.ts||1),dm:(ld?158:180)*M.dm,x:p.x,y:p.y,a:ta+(R()-.5)*.12,l:(ld?10.9:7.2)/(M.ts||1),dd:R()<.2?30+R()*170:0});p.leave=true;p.drop=1}}}
+  else if(p.k=='b'){const bk=(p.e?'e':'a')+p.sq+'b';if(p.run&&d<16*M.rd&&p.cd<=0&&p.ammo&&Math.abs(da)<.4&&(T-(TD[bk]||-9)>.7||TD[bk]>T)){TD[bk]=T;const ba=p.a+(R()-.5)*.12;bombs.push({e:p.e,fi:M.fi||0,rr:M.rd||1,dm:(p.load?450:120)*M.dm,x:p.x,y:p.y,vx:cos(ba)*30,vy:sin(ba)*30,l:.35+(R()-.5)*.1});p.cd=1.5;if(!--p.ammo){p.xo={x:p.x+cos(p.a)*450,y:p.y+sin(p.a)*450};p.xt=T+10}p.away=1.3}}
+  else{const ld=p.load?1:0,lead=t.v?t.v*d/(48*(M.ts||1)):0,ta=Math.atan2((p.ap?p.ap.y:t.y)+sin(t.h)*lead-p.y,(p.ap?p.ap.x:t.x)+cos(t.h)*lead-p.x);const tk=(p.e?'e':'a')+p.sq;if(p.run&&d<(ld?480:240)*M.rd*(p.dr||(p.dr=.75+R()*.35))&&Math.abs(nrm(ta-p.a))<(ld?.25:.2)&&(T-(TD[tk]||-9)>.9||TD[tk]>T)){TD[tk]=T;torp.push({e:p.e,v:48*(M.ts||1),dm:(ld?158:180)*M.dm,x:p.x,y:p.y,a:ta+(R()-.5)*.12,l:(ld?10.9:7.2)/(M.ts||1),dd:R()<.2?30+R()*170:0});p.leave=true;p.drop=1}}}
  const alT=(p.k=='f'&&p.away>0)?1:0,al0=p.alt||0;p.alt=al0+(alT-al0)*Math.min(1,dt*2.2);const zm=p.k=='f'?(alT?.8:(p.alt>.06?1.3:1)):1;const sp=p.v*(.55+.45*Math.min(1,(p.age=(p.age||0)+dt)/3))*(p.run&&p.sm?p.sm:1)*zm;p.dist=(p.dist||0)+sp*dt;p.x+=cos(p.a)*sp*dt;p.y+=sin(p.a)*sp*dt}
-function damage(s,d,ty){if(s.sink)return;d*=s.e?(1+.15*up.air):(1-.12*up.arm);{const M=s.e?s.M||ONE:SM(s);d*=M.ev*(ty=='t'?M.tp:ty=='b'?M.bm:ty=='g'?(M.gn||1):1)}hurt(s,d);
+function damage(s,d,ty,hx,hy){if(s.sink)return;s._hx=hx;s._hy=hy;d*=s.e?(1+.15*up.air):(1-.12*up.arm);{const M=s.e?s.M||ONE:SM(s);d*=M.ev*(ty=='t'?M.tp:ty=='b'?M.bm:ty=='g'?(M.gn||1):1)}hurt(s,d,ty);
  if(s.sink){if(s.e){rise(s.t);(me.kc=me.kc||{})[s.t]=(me.kc[s.t]||0)+1;const v={dd:10,ca:25,bb:60,cv:80}[s.t];pts+=v;comm('me',KT(SH[s.t].n.toLowerCase(),v,s.t),'kill',0,1);vbKill(s)}else{sunk--;if(s.sup){comm('me',(SUP_NAME[s.sup.kind]||'Tàu hỗ trợ')+' bị đánh chìm.','lost'+s.u,1,1)}else if(s!=me){(me.ls=me.ls||[]).push(s.nm||vbEN(s.t));comm('me','Tàu '+(s.nm||'hộ tống')+' đã chìm.','lost'+s.u,1);vbLoss(s)}}}}
 // ===== AI TÀU ĐỊCH: nhận thức hạn chế, vai trò theo loại tàu, rút lui, tránh ngư lôi =====
 // ===== AI ĐỐI THỦ THÍCH NGHI (đặc tả: tiêm kích/ném bom/ngư lôi theo chiến thuật, học qua chiến dịch) =====
@@ -1196,7 +1368,7 @@ function eShip(s,dt){
  const tp=torp.find(q=>q.e!=s.e&&hyp(q.x-s.x,q.y-s.y)<150);
  if(tp){to=tp.a+PI;tr*=1.4}
  else if(h>=2&&planes.some(p=>!p.e&&!p.dying&&hyp(p.x-s.x,p.y-s.y)<170))to+=sin(T*1.4+s.u)*.6;
- if(ct&&dc>900)sp*=s.raid?1.2:1.1;{const[a,k]=avoidH(s,to);to=a;sp*=k*(T<(s.eng||0)?.55:1)}s.h+=cl(nrm(to-s.h),-tr*dt,tr*dt);s.x+=cos(s.h)*sp*dt;s.y+=sin(s.h)*sp*dt}
+ if(ct&&dc>900)sp*=s.raid?1.2:1.1;{const[a,k]=avoidH(s,to);to=a;const ef=engF(s);sp*=k*ef;tr*=.3+.7*ef}s.h+=cl(nrm(to-s.h),-tr*dt,tr*dt);s.x+=cos(s.h)*sp*dt;s.y+=sin(s.h)*sp*dt}
 function dodge(s,dt){const t=torp.find(q=>q.e!=s.e&&hyp(q.x-s.x,q.y-s.y)<170&&(s.x-q.x)*cos(q.a)+(s.y-q.y)*sin(q.a)>0&&Math.abs(-(s.x-q.x)*sin(q.a)+(s.y-q.y)*cos(q.a))<SH[s.t].L*.6+10);
  if(t){const l=-(s.x-t.x)*sin(t.a)+(s.y-t.y)*cos(t.a),k=l>=0?1:-1;s.x+=-sin(t.a)*k*5*dt;s.y+=cos(t.a)*k*5*dt;}else s.dw=0}
 function step(dt){MN=null;
@@ -1213,35 +1385,38 @@ function step(dt){MN=null;
  separate(dt);
   for(const s of ships){const S=SH[s.t],M=s.e?(s.M&&s.M.bt?s.M:(s.M=SMix(s.t,0,0))):SM(s);if(s.bn>T&&!s.sink){s.bq=(s.bq||0)+dt;if(s.bq>=1){s.bq-=1;boom(s.x+(R()-.5)*S.L*.6,s.y+(R()-.5)*S.w*.6,6,1.8,FIRE,18);smoke(s.x+(R()-.5)*S.L*.4,s.y,'#2a2a2a',3);damage(s,s.bd,'f')}}
   if(s.sink){s.sink+=dt;if(R()<.5)smoke(s.x+(R()-.5)*S.L*.6,s.y,'#2a2a2a',4);if(s.sink<(S.L>45?4:2.5)&&R()<dt*5){boom(s.x+(R()-.5)*S.L*.7,s.y+(R()-.5)*S.w*.7,10,3,FIRE,30);if(R()<.4)shipDeb(s,2,true)}continue}
-  const ox=s.x,oy=s.y;
-  if(s==me){s.x+=vx*sf*dt;s.y+=vy*sf*dt}
+  const ox=s.x,oy=s.y;if(s.ed>0)s.ed=Math.max(0,s.ed-.01*dt);
+  if(s==me){const ef=engF(s);s.x+=vx*sf*ef*dt;s.y+=vy*sf*ef*dt}
   else if(s.sup){supTick(s,dt);if(s.rm)continue}
-   else if(!s.e&&(s.svh||s.chase||isHeld(s)))rejoin(s,dt,FM);
-  else if(!s.e)follow(s,dt,FM.get(s.u)||[-70*FS,0],sf);
+   else if(!s.e&&engF(s)<.02){}
+    else if(!s.e&&(s.svh||s.chase||isHeld(s)))rejoin(s,dt,FM);
+  else if(!s.e)follow(s,dt,FM.get(s.u)||[-70*FS,0],sf*engF(s));
   else eShip(s,dt)
   if(!s.e){const mvx=(s.x-ox)/dt,mvy=(s.y-oy)/dt;s.hx=(s.hx||0)+(mvx-(s.hx||0))*Math.min(1,dt*1.2);s.hy=(s.hy||0)+(mvy-(s.hy||0))*Math.min(1,dt*1.2);}
   
   s.v=hyp(s.x-ox,s.y-oy)/dt;
   s.vis=!s.e||planes.some(p=>!p.e&&!p.dying&&hyp(p.x-s.x,p.y-s.y)<(p.k=='s'?VIS.s:VIS.a)*(s.e?1-.06*hv():1))||mine().some(f=>hyp(f.x-s.x,f.y-s.y)<Math.max(340,GN[f.t]?GN[f.t][0]*1.15:0)*(1-.06*hv()));if(s.e){if(s.vis)s.vt=T;else if(s.vt!==undefined&&T-s.vt<(hyp(me.x-s.x,me.y-s.y)<radar*(1-.05*hv())?20:3))s.vis=true}
-  s.blip=s.e&&hyp(me.x-s.x,me.y-s.y)<radar*(1-.05*hv());if(s.blip&&s.t=='cv'&&!s.pinged&&idle()){s.pinged=true;comm('rad','Tín hiệu lạ, nhiều mục tiêu, hướng '+dirName(Math.atan2(s.y-me.y,s.x-me.x))+', cách '+(hyp(s.x-me.x,s.y-me.y)|0)+'m.')}
+  s.blip=s.e&&hyp(me.x-s.x,me.y-s.y)<radar*(1-.05*hv());if(s.blip&&s.t=='cv'&&!s.pinged&&idle()){s.pinged=true;vbContact(s)}
   if(s.blip&&!s.near&&hyp(me.x-s.x,me.y-s.y)<450){s.near=1;comm('rad','Tín hiệu lạ áp sát: '+(hyp(me.x-s.x,me.y-s.y)|0)+'m hướng '+dirName(Math.atan2(s.y-me.y,s.x-me.x))+'!','near'+s.id,40,1)}
+  if(s.e&&s.vis&&!s.idf){s.idf=1;vbExtraReport('identify','air',1,25)}
+  if(s.e&&(s.vis||s.blip)&&!s.apr&&hyp(me.x-s.x,me.y-s.y)<900){s.apr=1;vbExtraReport('approach','air',1,40)}
   if(s.vis)wakeSp(s,dt);
-  if(s.e&&s.t=='cv'){
+  if(s.e&&s.t=='cv'&&!deckOut(s)){
    if((s.sc-=dt)<=0){s.sc=40-hv()*4;const a=Math.atan2(me.y-s.y,me.x-s.x)+(R()-.5)*Math.max(.4,1.8-lv*.15),d=hyp(me.x-s.x,me.y-s.y);squad(1,'s',s,s.x+cos(a)*d,s.y+sin(a)*d,'n')}
    const ik=intel||(s.lk&&T-s.lk.t<10?s.lk:null);if(ik&&!s.alr){s.alr=1;s.cd=Math.min(s.cd,3+R()*4)}
    if((s.cd-=dt)<=0&&ik)aiStrike(s,ik);aiWaves(s)}
-  if(s.e&&s.t=='cv'&&hv()>=1&&(s.cap=(s.cap||0)-dt)<=0){const q=closest(planes.filter(p=>!p.e&&!p.dying),s,320);if(q){s.cap=40;squad(1,'f',s,q.x,q.y,'n',hv()>=4?3:2)}}
+  if(s.e&&s.t=='cv'&&!deckOut(s)&&hv()>=1&&(s.cap=(s.cap||0)-dt)<=0){const q=closest(planes.filter(p=>!p.e&&!p.dying),s,320);if(q){s.cap=40;squad(1,'f',s,q.x,q.y,'n',hv()>=4?3:2)}}
   if(!s.sup){gunTick(s,M,dt,s.e?HS1:HS0);aaTick(s,S,M,dt,s.e?PPL:EPL)}}
  separate();MN=null;ships=ships.filter(s=>s==me||!(s.rm||s.sink>5||s.e&&hyp(s.x-me.x,s.y-me.y)>2400));
  FOEC=[ships.filter(s=>s.e&&!s.sink),ships.filter(s=>!s.e&&!s.sink)];for(const p of planes){updPlane(p,dt);p.vis=!p.e||mine().some(f=>hyp(f.x-p.x,f.y-p.y)<radar)||planes.some(q=>!q.e&&hyp(q.x-p.x,q.y-p.y)<100)}
  planes=planes.filter(p=>!p.dead);
  for(const p of planes)if(p.e&&p.k=='s'&&p.vis&&!p.warn&&!p.dying){p.warn=1;const w=dirName(Math.atan2(p.y-me.y,p.x-me.x)),d=hyp(p.x-me.x,p.y-me.y)|0;comm('air','Thấy trinh sát địch hướng '+w+', cách '+d+'m. Đánh chặn!','esc',12,1)}
- for(const p of planes)if(p.e&&p.k!='s'&&p.vis&&!p.warn&&!p.dying&&Math.min(...mine().map(f=>hyp(f.x-p.x,f.y-p.y)))<320){p.warn=1;comm('rad','Tín hiệu lạ áp sát ('+(p.k=='f'?'tiêm kích':KN[p.k])+'), hướng '+dirName(Math.atan2(p.y-me.y,p.x-me.x))+', '+(hyp(p.x-me.x,p.y-me.y)|0)+'m!','ew',10,1)}
+ for(const p of planes)if(p.e&&p.k!='s'&&p.vis&&!p.warn&&!p.dying&&Math.min(...mine().map(f=>hyp(f.x-p.x,f.y-p.y)))<320){p.warn=1;comm('rad','Tín hiệu lạ áp sát ('+(p.k=='f'?'tiêm kích':KN[p.k])+'), hướng '+dirName(Math.atan2(p.y-me.y,p.x-me.x))+', '+(hyp(p.x-me.x,p.y-me.y)|0)+'m!','ew',10,1);if(R()<.5)vbExtraReport('airThreat','air',1,20)}
  
  for(const id in sqs)if(!planes.some(p=>p.sq==id)){squadReport(sqs[id]);delete sqs[id]}
  for(const q of shl){q.t+=dt;if(q.t<0)continue;if(!q.sm){q.sm=1;if(!q.e||q.src.vis)puff(q.x0,q.y0,q.big?6:3,q.big?4.5:3,1.3,'#b5b5b5')}const u=Math.min(1,q.t/q.ft),ex=q.x1,ey=q.y1,B=q.big;q.u=u;q.ux=ex;q.uy=ey;q.cx=q.x0+(ex-q.x0)*u;q.cy=q.y0+(ey-q.y0)*u;if(u<1&&R()<dt*45){const dd=hyp(ex-q.x0,ey-q.y0),Hh=0,lf=.9+R()*.5;part.push({x:q.cx+(R()-.5)*1.2,y:q.cy-Math.sin(PI*u)*Hh+(R()-.5)*1.2,vx:(R()-.5)*1.6,vy:(R()-.5)*1.6,l:lf,m:lf,c:R()<.5?'#2c2c2c':'#4a4a4a',s:B?2.4:1.7,gr:B?3.2:2.2,rd:1})}
   if(u>=1){q.done=1;const X=q.he?1.7:1,vt=q.dm>0?shellHit(q,ex,ey):null;
-   if(vt){damage(vt,q.dm,'g');if(q.fi)ignite(vt,q.dm);boom(ex,ey,((B?18:10)*X)|0,(B?3.5:3)*X,FIRE,(B?36:28)*X);if(q.he)rg.push({x:ex,y:ey,r0:2,R:B?40:26,l:.5,m:.5,c:'#ffd27f'});rg.push({x:ex,y:ey,r0:1,R:(B?14:9)*X,l:.22,m:.22,c:'#fffbe0',f:1});rg.push({x:ex,y:ey,r0:2,R:(B?26:16)*X,l:.45,m:.45,c:'#ff9e40'});
+   if(vt){damage(vt,q.dm,'g',ex,ey);if(q.fi)ignite(vt,q.dm);boom(ex,ey,((B?18:10)*X)|0,(B?3.5:3)*X,FIRE,(B?36:28)*X);if(q.he)rg.push({x:ex,y:ey,r0:2,R:B?40:26,l:.5,m:.5,c:'#ffd27f'});rg.push({x:ex,y:ey,r0:1,R:(B?14:9)*X,l:.22,m:.22,c:'#fffbe0',f:1});rg.push({x:ex,y:ey,r0:2,R:(B?26:16)*X,l:.45,m:.45,c:'#ff9e40'});
     for(let i=0;i<(B?5:3)*X;i++)part.push({x:ex+(R()-.5)*6,y:ey+(R()-.5)*6,vx:3+(R()-.5)*8,vy:(R()-.5)*8,l:1.6+R()*.8,m:2.4,c:i%2?'#1a1a1a':'#3a3a3a',s:B?4:3,gr:2.5,top:1});shipDeb(vt,Math.round((B?3:1)*X),B)}
    else{boom(ex,ey,((B?12:6)*X)|0,(B?3.5:2.5)*X,WAT,(B?26:20)*X);rg.push({x:ex,y:ey,r0:1,R:(B?18:11)*X,l:.55,m:.55,c:'#ffffff'});rg.push({x:ex,y:ey,r0:1,R:B?10:6,l:.35,m:.35,c:'#cfe8ff'});
     for(let i=0;i<(B?16:8);i++){const a=R()*7,v=10+R()*(B?34:22);part.push({x:ex,y:ey,vx:cos(a)*v,vy:sin(a)*v,l:.5+R()*.5,m:1,c:R()<.5?'#ffffff':'#bfe3ff',s:1.5+R()*1.5,top:1})}
@@ -1258,22 +1433,23 @@ function step(dt){MN=null;
   if(p){p.hp-=b.d*((p.M&&p.M.ev)||1);b.l=0;b.hit=1;const dx=b.x-p.x,dy=b.y-p.y,sc=PL[p.k].sc,ax=(dx*cos(p.a)+dy*sin(p.a))/sc,ay=(-dx*sin(p.a)+dy*cos(p.a))/sc,z=Math.abs(ay)>1.5?'wing':ax<-3.3?'tail':ax>1.2?'eng':R()<.5?'eng':'tail';
   part.push({x:b.x,y:b.y,vx:(R()-.5)*14,vy:(R()-.5)*14,l:.25,m:.25,c:'#fff59d',s:1.6});if(p.hp<=0){down(p,z,ay);if(sqs[b.sq])sqs[b.sq].kills++}else if(!p.e&&!p.hurt&&p.hp<p.hp0*.5){p.hurt=1;if(sqs[p.sq])sqs[p.sq].hurt++}}}
  bul=bul.filter(b=>{if(b.l>0)return true;if(b.f&&!b.hit){const dx=b.x-b.x0,dy=b.y-b.y0,L=hyp(dx,dy)||1,k=Math.min(L,12);trc.push({x0:b.x-dx/L*k,y0:b.y-dy/L*k,x1:b.x,y1:b.y,l:.3,m:.3,c:b.c})}return false});if(trc.length>320)trc.splice(0,trc.length-320);
- for(const b of bombs){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;if(b.l<=0){let ok=false;for(const s of ships)if(s.e!=b.e&&!s.sink&&inShip(s,b.x,b.y,5*(b.rr||1))){damage(s,b.e?(50+lv*3)*ez()*(1+.04*hv()):b.dm,'b');if(b.fi)ignite(s,b.dm);ok=true}boom(b.x,b.y,b.fi?28:18,b.fi?4.2:3,ok?FIRE:WAT,b.fi?44:30);if(b.fi)rg.push({x:b.x,y:b.y,r0:2,R:28,l:.45,m:.45,c:'#ff9e40'})}}
+ for(const b of bombs){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;if(b.l<=0){let ok=false;for(const s of ships)if(s.e!=b.e&&!s.sink&&inShip(s,b.x,b.y,5*(b.rr||1))){damage(s,b.e?(50+lv*3)*ez()*(1+.04*hv()):b.dm,'b',b.x,b.y);if(b.fi)ignite(s,b.dm);ok=true}boom(b.x,b.y,b.fi?28:18,b.fi?4.2:3,ok?FIRE:WAT,b.fi?44:30);if(b.fi)rg.push({x:b.x,y:b.y,r0:2,R:28,l:.45,m:.45,c:'#ff9e40'})}}
  bombs=bombs.filter(b=>b.l>0);
  for(const t of torp){const tv=(t.v||48)*dt;t.x+=cos(t.a)*tv;t.y+=sin(t.a)*tv;t.l-=dt;t.tl=(t.tl||0)+tv;t.wa=(t.wa||0)+tv;while(t.wa>1.5){t.wa-=1.5;wf(t.x-cos(t.a)*2+(R()-.5)*1.2,t.y-sin(t.a)*2+(R()-.5)*1.2,(R()-.5)*.6,(R()-.5)*.6,3+R()*1.5,1.6+R()*.8)}
-  let s=ships.find(s=>s.e!=t.e&&!s.sink&&inShip(s,t.x,t.y,2));if(s){t.ck=t.ck||[];if(!t.ck.includes(s.u)){t.ck.push(s.u);if(R()<.25)t.ps=s.u}if(t.ps===s.u)s=null}if(t.dd&&(s||t.tl>t.dd)){t.l=0;fizz(t,s);continue}if(s){damage(s,t.e?(80+lv*4)*ez():t.dm,'t');boom(t.x,t.y,30,3.2,FIRE,46);boom(t.x,t.y,14,2.4,WAT,32);rg.push({x:t.x,y:t.y,r0:1,R:12,l:.2,m:.2,c:'#fffbe0',f:1});rg.push({x:t.x,y:t.y,r0:2,R:30,l:.5,m:.5,c:'#ff9e40'});puff(t.x,t.y,6,6,2.4,'#2a2a2a');t.l=0}}
+  let s=ships.find(s=>s.e!=t.e&&!s.sink&&inShip(s,t.x,t.y,2));if(s){t.ck=t.ck||[];if(!t.ck.includes(s.u)){t.ck.push(s.u);if(R()<.25)t.ps=s.u}if(t.ps===s.u)s=null}if(t.dd&&(s||t.tl>t.dd)){t.l=0;fizz(t,s);continue}if(s){damage(s,t.e?(80+lv*4)*ez():t.dm,'t',t.x,t.y);boom(t.x,t.y,30,3.2,FIRE,46);boom(t.x,t.y,14,2.4,WAT,32);rg.push({x:t.x,y:t.y,r0:1,R:12,l:.2,m:.2,c:'#fffbe0',f:1});rg.push({x:t.x,y:t.y,r0:2,R:30,l:.5,m:.5,c:'#ff9e40'});puff(t.x,t.y,6,6,2.4,'#2a2a2a');t.l=0}}
  torp=torp.filter(t=>t.l>0);
  if(me.sink>2.5||me.hp<=0&&me.sink>2.5)over()}
-function fxs(dt){for(const s of ships){if(s.sink||(s.e&&!s.vis))continue;const c=cos(s.h),m=sin(s.h),S=SH[s.t];if(T<(s.eng||0)&&R()<dt*14)smoke(s.x-c*S.L*.32+(R()-.5)*3,s.y-m*S.L*.32+(R()-.5)*3,'#1a1a1a',4+R()*3);if(T<(s.tjam||0)&&R()<dt*8){const f=S.tur&&S.tur.length?S.tur[0]:0;boom(s.x+c*f,s.y+m*f,3,1.5,['#ffd54f','#ffffff'],22)}}
+function fxs(dt){for(const s of ships){if(s.sink||(s.e&&!s.vis))continue;const c=cos(s.h),m=sin(s.h),S=SH[s.t];if((s.ed||0)>.05&&R()<dt*14*Math.min(1,(s.ed||0)*1.5))smoke(s.x-c*S.L*.32+(R()-.5)*3,s.y-m*S.L*.32+(R()-.5)*3,'#1a1a1a',4+R()*3);if(T<(s.dkT||0)&&R()<dt*3){const X=(R()-.5)*.8*S.L;smoke(s.x+c*X,s.y+m*X,'#1a1a1a',4+R()*2);if(R()<.25)boom(s.x+c*X,s.y+m*X,4,1.8,['#ff7043','#ffb300'],16)}
+{const ms=MS.get(s);if(ms){const K=S.L/520;for(const t of ms.gn||[])if(T<(t.jt||0)&&R()<dt*3){const X=t.f*S.L;smoke(s.x+c*X,s.y+m*X,'#1a1a1a',3+R()*2);if(R()<.2)boom(s.x+c*X,s.y+m*X,3,1.5,['#ff9e40','#ffd54f'],14)}for(const a of ms.aa||[])if(T<(a.jt||0)&&R()<dt*2){const X=a.m.x*K,Y=a.m.y*K;smoke(s.x+c*X-m*Y,s.y+m*X+c*Y,'#2a2a2a',2+R()*1.5)}}}}
  for(const s of ships)if(s.sink&&s.sink<4&&R()<dt*25){const o=(R()-.5)*SH[s.t].L*.8;wf(s.x+cos(s.h)*o,s.y+sin(s.h)*o,(R()-.5)*6,(R()-.5)*6,1.2,2+R()*2)}
- for(const q of rg)q.l-=dt;rg=rg.filter(q=>q.l>0);
+ for(const q of rg)q.l-=dt;cmp(rg);
  for(const s of ships){if(s.sink||(s.e&&!s.vis))continue;const r=s.hp/s.mx;if(r>=.75)continue;const c=cos(s.h),m=sin(s.h),sp=fireSpots(s),dk=r<.5,W=([fx,fy])=>[s.x+c*fx-m*fy,s.y+m*fx+c*fy];
   for(const f of sp)if(R()<dt*(dk?5:2.5)){const[x,y]=W(f);smoke(x,y,dk?'#1c1c1c':'#4a4a4a',dk?4.5:3)}
   if(r<.5&&R()<dt*3){const[x,y]=W(sp[R()*sp.length|0]);boom(x,y,3,1.6,FIRE,14)}
   if(r<.15&&R()<dt*.7){const[x,y]=W(sp[R()*sp.length|0]);boom(x,y,12,2.6,FIRE,28);smoke(x,y,'#111',6);shipDeb(s,1,false)}}
- for(const q of part){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;if(q.gr)q.s+=q.gr*dt}part=part.filter(q=>q.l>0);
- for(const q of deb){if(q.bn&&(q.bt-=dt)>0){part.push({x:q.x,y:q.y,vx:5+(R()-.5)*8,vy:(R()-.5)*8,l:.5,m:.5,c:FIRE[R()*4|0],s:2.2});smoke(q.x,q.y,'#2a2a2a',3)}q.x+=q.vx*dt;q.y+=q.vy*dt;const k=Math.exp(-2.2*dt);q.vx*=k;q.vy*=k;q.a+=q.sa*dt;q.l-=dt}deb=deb.filter(q=>q.l>0);
- for(const q of wk){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt}wk=wk.filter(q=>q.l>0);for(const q of trc)q.l-=dt;trc=trc.filter(q=>q.l>0)}
+ for(const q of part){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;if(q.gr)q.s+=q.gr*dt}cmp(part);
+ for(const q of deb){if(q.bn&&(q.bt-=dt)>0){part.push({x:q.x,y:q.y,vx:5+(R()-.5)*8,vy:(R()-.5)*8,l:.5,m:.5,c:FIRE[R()*4|0],s:2.2});smoke(q.x,q.y,'#2a2a2a',3)}q.x+=q.vx*dt;q.y+=q.vy*dt;const k=Math.exp(-2.2*dt);q.vx*=k;q.vy*=k;q.a+=q.sa*dt;q.l-=dt}cmp(deb);
+ for(const q of wk){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt}cmp(wk);for(const q of trc)q.l-=dt;cmp(trc)}
 const mmss=t=>(t/60|0)+':'+String((t|0)%60).padStart(2,'0');
 function over(){state='over';drop('tc2_save');let best=0;try{best=+localStorage.getItem('tc2_best')||0;if(T>best)localStorage.setItem('tc2_best',T)}catch(e){}
   cq=[];SCH=[];if(cEl){cEl.remove();cEl=null}$('msg').innerHTML='';
@@ -1332,15 +1508,15 @@ function layout(){const M=new Map(),all=mine().filter(s=>s!=me&&!s.sup),cvs=all.
  return M}
 // Tàu không đi xuyên qua nhau: mỗi thân tàu là 3 vòng tròn dọc theo chiều dài, chồng lên nhau thì đẩy ra. Soái hạm không bị đẩy.
 function hulls(s){const S=SH[s.t],c=cos(s.h),n=sin(s.h),o=S.L*.3,r=Math.max(S.w*.5+1.5,((DS[s.t]||DS.dd).B/2)*S.L/520*.92);return[[s.x-c*o,s.y-n*o,r],[s.x,s.y,r],[s.x+c*o,s.y+n*o,r]]}
-function separate(){const A=ships.filter(s=>!s.sink);
+function separate(){const A=ships.filter(s=>!s.sink),HC=new Map(),hz=s=>{let h=HC.get(s);if(!h){h=hulls(s);HC.set(s,h)}return h};
  for(let it=0;it<3;it++)for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];
   if(hyp(a.x-b.x,a.y-b.y)>(SH[a.t].L+SH[b.t].L)/2+6)continue;
   if(a.sup&&a.sup.T===b||b.sup&&b.sup.T===a)continue;
-  const ha=hulls(a),hb=hulls(b);let bd=0,nx=0,ny=0;
+  const ha=hz(a),hb=hz(b);let bd=0,nx=0,ny=0;
   for(const p of ha)for(const q of hb){const dx=q[0]-p[0],dy=q[1]-p[1],d=hyp(dx,dy)||.01,pen=p[2]+q[2]-d;if(pen>bd){bd=pen;nx=dx/d;ny=dy/d}}
   if(bd<=0)continue;
   const wa=a==me?0:b==me?1:.5,wb=a==me?1:b==me?0:.5;
-  a.x-=nx*bd*wa;a.y-=ny*bd*wa;b.x+=nx*bd*wb;b.y+=ny*bd*wb}}
+  a.x-=nx*bd*wa;a.y-=ny*bd*wa;b.x+=nx*bd*wb;b.y+=ny*bd*wb;HC.delete(a);HC.delete(b)}}
 // Bảng so sánh: trắng = tiêu chuẩn, xanh = lợi hơn, đỏ = thiệt hơn (low: số càng thấp càng tốt)
 function bar(n,b,c,max,u='',low){b=Math.round(b);c=Math.round(c);const d=c-b,m=Math.max(max,b,c)||1,k=!d?'':(d>0)!=!!low?'g':'r';
  return`<div class="st"><span>${n}</span><div class="br"><i style="width:${Math.min(b,c)/m*100}%"></i>${d?`<i class="${k}" style="width:${Math.abs(d)/m*100}%"></i>`:''}</div><b class="${k}">${c}${u}${d?`<small>${d>0?'+':''}${d}</small>`:''}</b></div>`}
@@ -1400,8 +1576,8 @@ function renderShop(){if(shop&&shop.s&&shop.s.sink)shop=false;const m=$('shop');
   if(!o.tab){h+=slist();
    h+=`<p>Đặc tính nâng cao: ${ADV.filter(x=>adv[x[0]]).map(x=>x[1]).join(', ')||'chưa có'}</p>`}
   else{const nt=nsc.t,c=ssum(nt,nsc.cf,null),tot=SHIPS[nt][1]+c,cr=carriers().find(x=>x==base)||carriers()[0],sf=ships.filter(x=>x.sup&&x.sup.kind=='fuel'&&!x.sink&&!x.rm),sr=ships.filter(x=>x.sup&&x.sup.kind=='repair'&&!x.sink&&!x.rm),pf=sf.reduce((a,x)=>a+(x.sup.left===undefined?x.sup.am||100:x.sup.left),0);
-   h+=row('⛽ Tàu tiếp nguyên liệu','+100 nguyên liệu'+(sf.length?' · đang đi: '+sf.length:''),buy(25,()=>callSupply(cr||me,100),false));
-   h+=row('🔧 Tàu sửa chữa','Sửa tàu hư hại'+(sr.length?' · đang đi: '+sr.length:''),buy(20,()=>callRepair(cr||me),false));
+   h+=row('⛽ Tàu tiếp nguyên liệu','+100 nguyên liệu · tàu hỗ trợ '+supCount()+'/'+SUP_MAX+(sf.length?' · đang đi: '+sf.length:''),buy(25,()=>{if(!callSupply(cr||me,100))pts+=25},supCount()>=SUP_MAX));
+   h+=row('🔧 Tàu sửa chữa','Sửa tàu hư hại · tàu hỗ trợ '+supCount()+'/'+SUP_MAX+(sr.length?' · đang đi: '+sr.length:''),buy(20,()=>{if(!callRepair(cr||me))pts+=20},supCount()>=SUP_MAX));
    h+=seg(Object.keys(SHIPS).map(t=>B(SHIPS[t][0],()=>{nsc.t=t;nsc.cf=zc(t)},nt==t?'on':'')))+row('Mua '+SHIPS[nt][0],'Giá gốc '+SHIPS[nt][1]+'⭐',buy(tot,()=>{const q=addShip(nt,true);q.cf=nsc.cf.slice();applyCfg(q);},mine().length>=10))+'<div><div class="stk">'+B(o.hb?'▾ Hiện thông số':'▴ Ẩn thông số',()=>o.hb=!o.hb,'tg')+(o.hb?'':shipBars(nt,nsc.cf,SH[nt].hp*(nt=='cv'?1.55:1.5)))+'</div>'+bldS(nt,nsc.cf,null)+'</div>';
    h+='<div class="sl">ĐẶC TÍNH NÂNG CAO (mua một lần)</div>';
    for(const x of ADV)h+=row(x[1],x[2],adv[x[0]]?'<span class="cnt">✔</span>':buy(TP[x[0]]||45,()=>{adv[x[0]]=1;if(x[0]=='load')CAP+=4}))}}
@@ -1492,7 +1668,7 @@ function lblImg(k,t){const im=IM(k),ok=im.complete&&im.naturalWidth>0,S=Math.max
  x.strokeText(t,22,H/2);x.fillText(t,22,H/2);if(ok)x.drawImage(im,4,H/2-7,14,14);
  LBC.set(key,c);return c}
 let last=performance.now();
-function loop(n){const dt=cl((n-last)/1000,.001,.05);last=n;commTick(dt);wheelRet(dt);if(document.body.classList.contains('helm')&&(shop||state!='play'))setHelm(false);helmUpd();if(shop&&n-rT>800&&document.activeElement.id!='nmi'){rT=n;renderShop()}
+function loop(n){if(n-last<10.5){requestAnimationFrame(loop);return}const dt=cl((n-last)/1000,.001,.05);last=n;commTick(dt);wheelRet(dt);if(document.body.classList.contains('helm')&&(shop||state!='play'))setHelm(false);helmUpd();if(shop&&n-rT>800&&document.activeElement.id!='nmi'){rT=n;renderShop()}
  if(state=='play'){step(dt);fxs(dt);if((msgT-=dt)<0&&$('msg').firstChild)$('msg').textContent=''}
  draw(dt);if(n-hT>250){hT=n;const d=(8+T/HR)/24|0,x=`<div class="ch" style="flex:1">🕒 <b>${clock(dayInfo(T).h)}</b><span>${phaseName(dayInfo(T).h)}</span></div><div class="ch">📅 <b>${d+1}</b></div><div class="ch y">⭐ <b>${pts|0}</b></div><div class="ch">🚢 <b>${mine().filter(s=>!s.sup).length}</b></div><div class="ch">🛩 <b>${carriers().reduce((m,h)=>m+total(h),0)}</b></div>`;if($('tx')._h!==x){$('tx')._h=x;$('tx').innerHTML=E(x)}barsUpd()}
  tb.forEach((b,i)=>{const t=teams[i],x='Đội '+(i+1)+'\n'+(Object.keys(NAME).filter(k=>t.n[k]).map(k=>ICON[k]+t.n[k]).join(' ')||'trống');setT(b,x);b.classList.toggle('on',sel==i)});
@@ -1517,7 +1693,7 @@ function helmUpd(){if(!me||!$('helmP').classList.contains('open'))return;const w
 $('ff').onclick=()=>{act();ff=next(FF,ff);};$('view').onclick=()=>{view=(view+1)%3;pan={x:0,y:0}};$('up').onclick=()=>open('yard');$('st').onclick=()=>{act();if(state!='play')return;shop=false;renderShop();setHelm(!$('helmP').classList.contains('open'))};$('ed').onclick=()=>open('team');
 mp.onpointerdown=e=>{if(state!='play')return;if(shop&&shop.v!='team'){shop=false;renderShop();return}const r=mp.getBoundingClientRect(),s=MR/(r.width*84/180);const x=me.x+(e.clientX-r.left-r.width/2)*s,y=me.y+(e.clientY-r.top-r.height/2)*s,t=closest(ships.filter(q=>q.e&&!q.sink&&(q.blip||q.vis)),{x,y},110);
  send(t?t.x:x,t?t.y:y);if(shop){shop=false;renderShop()}};
-const ptr=new Map();let tap=null;const zm=f=>zoom=cl(zoom*f,.4,3);
+const ptr=new Map();let tap=null;const zm=f=>zoom=cl(zoom*f,.25,5);
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});tap=ptr.size==1?{m:0}:null};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
  if(ptr.size==1){if(tap)tap.m+=Math.abs(dx)+Math.abs(dy);if(!tap||tap.m>10){pan.x-=dx/K;pan.y-=dy/K}}
@@ -1551,5 +1727,7 @@ function resume(t){let d;try{d=unpack(t)}catch(e){return}start();({me,ships,plan
 function newGame(){const c=load('tc2_save');if(c)put('tc2_prev',c);drop('tc2_save');tipI=0;start()}
 function menu(){const box=$('sv');box.innerHTML='';for(const[k,label]of[['tc2_save','Chơi tiếp'],['tc2_prev','Mở ván trước']]){const t=load(k);if(!t)continue;let day;try{day=unpack(t).day}catch(e){continue}const b=document.createElement('button');b.textContent=label+' (ngày '+day+')';b.style.margin='0 4px 8px';b.onclick=()=>{if(k=='tc2_prev'){const c=load('tc2_save');put('tc2_save',t);put('tc2_prev',c)}resume(t)};box.appendChild(b)}$('go').onclick=newGame}
 setInterval(()=>{const f=()=>save();window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):f()},12000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+// Toàn màn hình khi chạy trên trình duyệt điện thoại (bản APK đã ẩn thanh trạng thái ở build.yml)
+addEventListener('pointerdown',()=>{if(window.Capacitor||!matchMedia('(pointer:coarse)').matches)return;const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},{once:true});
 reset();menu();requestAnimationFrame(loop);
 </script></body></html>
