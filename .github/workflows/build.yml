@@ -27,6 +27,41 @@ jobs:
           mkdir -p www
           cp index.html www/
           node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: 'www'}))"
+      - name: Làm rối code (obfuscate) trước khi đóng gói
+        run: |
+          npm install javascript-obfuscator
+          cat > obfuscate.js <<'EOF'
+          const fs = require('fs');
+          const JavaScriptObfuscator = require('javascript-obfuscator');
+          const path = 'www/index.html';
+          let html = fs.readFileSync(path, 'utf8');
+          const m = html.match(/<script>([\s\S]*)<\/script>/);
+          if (!m) { console.log('Không tìm thấy thẻ <script>, bỏ qua bước này.'); process.exit(0); }
+          const out = JavaScriptObfuscator.obfuscate(m[1], {
+            compact: true,
+            controlFlowFlattening: true,
+            controlFlowFlatteningThreshold: 0.75,
+            deadCodeInjection: true,
+            deadCodeInjectionThreshold: 0.4,
+            identifierNamesGenerator: 'hexadecimal',
+            renameGlobals: true,
+            renameProperties: false,
+            transformObjectKeys: false,
+            selfDefending: false,
+            debugProtection: false,
+            disableConsoleOutput: false,
+            simplify: true,
+            splitStrings: true,
+            splitStringsChunkLength: 5,
+            stringArray: true,
+            stringArrayEncoding: ['rc4'],
+            stringArrayThreshold: 1
+          }).getObfuscatedCode();
+          html = html.replace(m[0], '<script>' + out + '</script>');
+          fs.writeFileSync(path, html);
+          console.log('Đã obfuscate xong, kích thước code mới:', out.length, 'ký tự');
+          EOF
+          node obfuscate.js
       - name: Tạo project Android
         run: |
           npx cap add android
