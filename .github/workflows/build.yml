@@ -24,9 +24,90 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --no-save javascript-obfuscator@4 puppeteer@23
           mkdir -p www
-          cp index.html www/
           node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: 'www'}))"
+      - name: Làm rối code JS (chống đọc trộm, giữ nguyên logic game)
+        run: |
+          cat > obfuscate.js <<'EOF'
+          const fs = require('fs');
+          const JavaScriptObfuscator = require('javascript-obfuscator');
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          const openTag = '<script>';
+          const closeTag = '</script>';
+          const start = html.indexOf(openTag) + openTag.length;
+          const end = html.lastIndexOf(closeTag);
+
+          if (start < openTag.length || end < 0 || end <= start) {
+            throw new Error('Khong tim thay khoi <script> de lam roi.');
+          }
+
+          const code = html.slice(start, end);
+
+          const result = JavaScriptObfuscator.obfuscate(code, {
+            compact: true,
+            controlFlowFlattening: true,
+            controlFlowFlatteningThreshold: 0.3,
+            deadCodeInjection: true,
+            deadCodeInjectionThreshold: 0.2,
+            stringArray: true,
+            stringArrayEncoding: ['base64'],
+            stringArrayThreshold: 0.75,
+            rotateStringArray: true,
+            renameGlobals: false,
+            selfDefending: false,
+            debugProtection: false,
+            disableConsoleOutput: false,
+            numbersToExpressions: false,
+            splitStrings: false,
+            unicodeEscapeSequence: false
+          }).getObfuscatedCode();
+
+          const outHtml = html.slice(0, start) + result + html.slice(end);
+          fs.writeFileSync('www/index.html', outHtml, 'utf8');
+          console.log('Da lam roi xong. Kich thuoc code sau khi lam roi:', result.length, 'ky tu.');
+          EOF
+          node obfuscate.js
+      - name: Kiểm tra game sau khi làm rối (tự động, bằng trình duyệt headless)
+        run: |
+          cat > check.js <<'EOF'
+          const puppeteer = require('puppeteer');
+          const path = require('path');
+
+          (async () => {
+            const errors = [];
+            const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+            const page = await browser.newPage();
+
+            page.on('pageerror', e => errors.push('Loi JS: ' + e.message));
+            page.on('console', msg => { if (msg.type() === 'error') errors.push('Console error: ' + msg.text()); });
+
+            const filePath = 'file://' + path.resolve('www/index.html');
+            await page.goto(filePath, { waitUntil: 'load', timeout: 30000 });
+
+            try {
+              await page.waitForSelector('#mNew', { timeout: 10000 });
+            } catch (e) {
+              errors.push('Khong thay nut Choi moi (#mNew) - menu chinh co the da khong hien ra.');
+            }
+
+            const hubSetOk = await page.evaluate(() => typeof window.hubSet === 'function');
+            if (!hubSetOk) errors.push('window.hubSet bi mat hoac sai kieu sau khi lam roi.');
+
+            await new Promise(r => setTimeout(r, 3000));
+
+            await browser.close();
+
+            if (errors.length) {
+              console.error('=== PHAT HIEN LOI SAU KHI LAM ROI CODE ===');
+              errors.forEach(e => console.error('- ' + e));
+              process.exit(1);
+            }
+            console.log('OK: Trang tai thanh cong, menu chinh hien ra, khong co loi JS, bien global con nguyen.');
+          })();
+          EOF
+          node check.js
       - name: Tạo project Android
         run: |
           npx cap add android
