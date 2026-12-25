@@ -34,18 +34,9 @@ jobs:
           const JavaScriptObfuscator = require('javascript-obfuscator');
 
           const html = fs.readFileSync('index.html', 'utf8');
-          const openTag = '<script>';
-          const closeTag = '</script>';
-          const start = html.indexOf(openTag) + openTag.length;
-          const end = html.lastIndexOf(closeTag);
-
-          if (start < openTag.length || end < 0 || end <= start) {
-            throw new Error('Khong tim thay khoi <script> de lam roi.');
-          }
-
-          const code = html.slice(start, end);
-
-          const result = JavaScriptObfuscator.obfuscate(code, {
+          let i = 0;
+          const obf = code => JavaScriptObfuscator.obfuscate(code, {
+            identifiersPrefix: 's' + i++,
             compact: true,
             controlFlowFlattening: true,
             controlFlowFlatteningThreshold: 0.3,
@@ -64,11 +55,13 @@ jobs:
             unicodeEscapeSequence: false
           }).getObfuscatedCode();
 
-          const outHtml = html.slice(0, start) + result + html.slice(end);
+          const outHtml = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, c) => '<script>' + obf(c) + '</script>');
           fs.writeFileSync('www/index.html', outHtml, 'utf8');
-          console.log('Da lam roi xong. Kich thuoc code sau khi lam roi:', result.length, 'ky tu.');
+          console.log('Da lam roi xong. Kich thuoc code sau khi lam roi:', outHtml.length, 'ky tu.');
           EOF
           node obfuscate.js
+      - name: Chép thư mục ai/
+        run: cp -r ai www/
       - name: Kiểm tra game sau khi làm rối (tự động, bằng trình duyệt headless)
         run: |
           cat > check.js <<'EOF'
@@ -95,6 +88,8 @@ jobs:
             const hubSetOk = await page.evaluate(() => typeof window.hubSet === 'function');
             if (!hubSetOk) errors.push('window.hubSet bi mat hoac sai kieu sau khi lam roi.');
 
+            const loiAI = await page.evaluate(() => napPhe());
+            loiAI.forEach(e => errors.push('File AI loi: ' + e));
             await new Promise(r => setTimeout(r, 3000));
 
             await browser.close();
