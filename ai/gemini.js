@@ -507,7 +507,7 @@ var window={};
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Bộ nối sang ARENA: dịch dữ liệu, thêm trí nhớ địch, tuần tra, đóng tàu và tổng tấn công
-ARENA.them({ten:'Gemini',nghi(a){
+ARENA.them({ten:'Gemini',plan:{tau:['ca','dd','dd'],s:8,f:24,b:30,t:16},nghi(a){hauCan(a,{s:3,f:8,b:9,t:4});
  const G=window.GeminiAI,b=this.b||(this.b=G.createBrain(0));
  const m=s=>({u:s.id,t:s.loai,x:s.x,y:s.y,h:s.huong,hp:s.mau,mx:s.mauMax,vis:true});
  const own=a.tau.map(m),cv=own.find(s=>s.t=='cv'),lead=cv||own[0];if(!lead)return;
@@ -516,16 +516,16 @@ ARENA.them({ten:'Gemini',nghi(a){
  for(const i in mem)if(a.gio-mem[i].at>30||!a.dich.some(e=>e.id==i)&&own.some(s=>d(s,mem[i])<250))delete mem[i];
  const known=Object.values(mem),tg=known.slice().sort((x,y)=>d(lead,x)-d(lead,y))[0];
  if(!this.wp||d(lead,this.wp)<250){const i=(this.wpi=(this.wpi||0)+1),r=i>1?1200:0;this.wp={x:Math.cos(i*2.4)*r,y:Math.sin(i*2.4)*r};}
- if(a.tien>=320)a.mua(!cv?'cv':['ca','bb','dd','cv'][(this.n=(this.n||0)+1)%4]);
+ if(a.tien>=400)a.mua(!cv?'cv':['ca','bb','dd','cv'][(this.n=(this.n||0)+1)%4]);
  if(cv){
-  const r=G.planTurn(b,{ownShips:own,flagship:cv,enemies:known,enemyPlanes:a.may.filter(p=>p.phe!=a.tau[0].phe),points:a.tien,weather:'sun'},.2);
+  const r=G.planTurn(b,{ownShips:own,flagship:cv,enemies:known,enemyPlanes:a.may.filter(p=>p.phe!=a.tau[0].phe),points:a.tien,weather:{nang:'sun',mua:'rain',suong:'fog'}[a.thoiTiet]},.2);
   for(const o of r.orders||[])if(o.type=='launch_squad'&&o.dest)a.phong(cv.u,o.kind,o.kind=='s'?1:3,o.dest.x,o.dest.y);
   const h=r.helm;if(tg&&h)a.diToi(cv.u,cv.x+Math.cos(h.desiredHeading)*300,cv.y+Math.sin(h.desiredHeading)*300);else a.diToi(cv.u,this.wp.x,this.wp.y);
   if(r.speech)a.noi(typeof r.speech=='string'?r.speech:r.speech.text||'');
  }
  const tong=l=>l.reduce((v,s)=>v+s.hp,0),danh=tg&&(!cv||tong(own.filter(s=>s.t!='cv'))>tong(known.filter(e=>d(e,tg)<600))*(a.gio<600?1.2:.8));
  own.forEach((s,i)=>{if(s===cv)return;let p=this.wp;
-  if(danh){const g=Math.atan2(s.y-tg.y,s.x-tg.x),r={dd:230,ca:300,bb:400,cv:1400}[s.t];p={x:tg.x+Math.cos(g)*r,y:tg.y+Math.sin(g)*r}}
+  if(danh&&(a.thoiTiet!=='mua'||!cv)){const g=Math.atan2(s.y-tg.y,s.x-tg.x),r={dd:230,ca:300,bb:400,cv:1400}[s.t];p={x:tg.x+Math.cos(g)*r,y:tg.y+Math.sin(g)*r}}
   else if(cv)p={x:cv.x+Math.cos(i*1.3)*230,y:cv.y+Math.sin(i*1.3)*230};
   a.diToi(s.u,p.x,p.y)});
 }});

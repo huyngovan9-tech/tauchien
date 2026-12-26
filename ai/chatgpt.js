@@ -1,7 +1,7 @@
-ARENA.them({ten:"ChatGPT",nghi(a){
+ARENA.them({ten:"ChatGPT",plan:{tau:['bb','ca','ca'],s:6,f:36,b:18,t:18},nghi(a){hauCan(a,{s:2,f:12,b:5,t:5});
 if(!this.S||a.gio<this.S.time){this.S={time:a.gio,history:[],memory:{},lastBuy:-100,lastTalk:-100,lastSample:-100,phase:"",peak:0,purchases:0,weights:{dd:1,ca:1,bb:1,cv:1},pending:null};a.noi("CHATGPT // Hệ thống phân tích đã trực tuyến.");}
 const s=this.S;s.time=a.gio;
-const catalog=[{type:"dd",cost:60,hp:240},{type:"ca",cost:100,hp:600},{type:"bb",cost:160,hp:2100},{type:"cv",cost:200,hp:900}];
+const catalog=[{type:"dd",cost:70,hp:240},{type:"ca",cost:120,hp:600},{type:"bb",cost:250,hp:2100},{type:"cv",cost:330,hp:900}];
 const count={dd:0,ca:0,bb:0,cv:0};let hp=0,maxHp=0;
 for(const t of a.tau){count[t.loai]=(count[t.loai]||0)+1;hp+=t.mau;maxHp+=t.mauMax;}
 const condition=maxHp?hp/maxHp:0;s.peak=Math.max(s.peak,a.tau.length);
@@ -31,6 +31,6 @@ if(!s.wp||kc(lead,s.wp)<250){const i=(s.wpi=(s.wpi||0)+1),r=i>1?1200:0;s.wp={x:M
 if(cvs[0]&&a.gio-(s.lastScout||0)>=9){s.lastScout=a.gio;const g=(s.sc=(s.sc||0)+1)*2.4;a.phong(lead.id,"s",1,lead.x+Math.cos(g)*1500,lead.y+Math.sin(g)*1500);}
 for(const t of a.tau)a.diToi(t.id,s.wp.x+(t.id%5-2)*90,s.wp.y+(t.id%3-1)*90);return;}
 if(cvs[0]&&a.gio-(s.lastStrike||0)>=12&&kc(lead,tg)<2600){s.lastStrike=a.gio;for(const c of cvs){a.phong(c.id,"t",3,tg.x,tg.y);a.phong(c.id,"b",3,tg.x,tg.y);}if(a.may.some(p=>p.phe!=lead.phe&&p.loai!="s"))a.phong(lead.id,"f",3,lead.x,lead.y);}
-const ta=a.tau.filter(t=>t.loai!="cv").reduce((v,t)=>v+t.mau,0),dm=known.filter(e=>kc(e,tg)<600).reduce((v,e)=>v+e.hp,0),danh=!cvs[0]||ta>dm*(a.gio<600?1.2:0.8);
+const ta=a.tau.filter(t=>t.loai!="cv").reduce((v,t)=>v+t.mau,0),dm=known.filter(e=>kc(e,tg)<600).reduce((v,e)=>v+e.hp,0),danh=!cvs[0]||a.thoiTiet!=='mua'&&ta>dm*(a.gio<600?1.2:0.8);
 for(const t of a.tau){const r=t.loai=="cv"?1400:danh?{dd:230,ca:300,bb:400}[t.loai]:900,g=Math.atan2(t.y-tg.y,t.x-tg.x);a.diToi(t.id,tg.x+Math.cos(g)*r,tg.y+Math.sin(g)*r);}
 }});

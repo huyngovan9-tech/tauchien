@@ -1,7 +1,7 @@
 // Sóng Thần 🌊 v2
-ARENA.them({ten:'Sóng Thần 🌊',
+ARENA.them({ten:'DeepSeek',plan:{tau:['cv','ca'],s:10,f:24,b:24,t:24},
 _m:{enemies:{},my_cv:0,my_bb:0,my_ca:0,my_dd:0,last_scout:0,last_attack:0,last_buy:0,last_radio:0,last_defend:0,phase:'init',phase_t:0,wave_count:0,enemy_cv_count:0,attack_target_id:null,first_enemy_t:0,total_kills_est:0,total_losses_est:0,prev_ships:0,radio_idx:0},
-nghi(a){
+nghi(a){hauCan(a,{s:4,f:8,b:6,t:6});
 const M=this._m,t=a.gio,myShips=a.tau;if(!myShips||!myShips.length)return;
 const myPhe=myShips[0].phe;
 const myCVs=myShips.filter(s=>s.loai==='cv'),myBBs=myShips.filter(s=>s.loai==='bb'),myCAs=myShips.filter(s=>s.loai==='ca'),myDDs=myShips.filter(s=>s.loai==='dd');
@@ -52,8 +52,8 @@ _buy(a,t,myCVs,myBBs,myCAs,myDDs){const M=this._m;if(t-M.last_buy<3)return;
 let reserve=50;if(M.phase==='attack'&&Object.keys(M.enemies).length>0)reserve=100;if(myCVs.length===0)reserve=0;
 const s=a.tien-reserve,cv=myCVs.length,bb=myBBs.length,ca=myCAs.length,dd=myDDs.length;
 const buy=k=>{if(a.mua(k)){M.last_buy=t;return true;}return false;};
-if(cv===0&&a.tien>=200&&buy('cv'))return;
-for(const[ok,k]of[[bb===0&&s>=160,'bb'],[ca===0&&s>=100,'ca'],[dd<2&&s>=60,'dd'],[cv===1&&s>=200,'cv'],[bb===1&&s>=160,'bb'],[ca<3&&s>=100,'ca'],[dd<4&&s>=60,'dd'],[cv===2&&s>=200,'cv'],[bb===2&&s>=160,'bb'],[s>=200&&cv<4,'cv'],[s>=160&&bb<4,'bb']])if(ok&&buy(k))return;},
+if(cv===0&&a.tien>=330&&buy('cv'))return;
+for(const[ok,k]of[[bb===0&&s>=250,'bb'],[ca===0&&s>=120,'ca'],[dd<2&&s>=70,'dd'],[cv===1&&s>=330,'cv'],[bb===1&&s>=250,'bb'],[ca<3&&s>=120,'ca'],[dd<4&&s>=70,'dd'],[cv===2&&s>=330,'cv'],[bb===2&&s>=250,'bb'],[s>=330&&cv<4,'cv'],[s>=250&&bb<4,'bb']])if(ok&&buy(k))return;},
 _position(a,t,myShips,myCVs,enemyShips){if(!myCVs.length)return;const cv=myCVs[0];
 let nearest=null,minD=Infinity;for(const e of enemyShips){const d=Math.hypot(e.x-cv.x,e.y-cv.y);if(d<minD){minD=d;nearest=e;}}
 if(nearest&&minD<1000){const dx=cv.x-nearest.x,dy=cv.y-nearest.y,len=Math.hypot(dx,dy)||1;a.diToi(cv.id,cv.x+(dx/len)*600,cv.y+(dy/len)*600);}
@@ -69,7 +69,7 @@ const known=Object.values(M.enemies),tg=known.slice().sort((x,y)=>d(ref,x)-d(ref
 if(!tg){if(!M.wp||d(ref,M.wp)<250){const i=(M.wpi=(M.wpi||0)+1),r=i>1?1200:0;M.wp={x:Math.cos(i*2.4)*r,y:Math.sin(i*2.4)*r};}
 for(const s of myShips)a.diToi(s.id,M.wp.x+(s.id%5-2)*90,M.wp.y+(s.id%3-1)*90);return;}
 const ta=myShips.filter(s=>s.loai!=='cv').reduce((v,s)=>v+s.mau,0),dm=known.filter(e=>d(e,tg)<600).reduce((v,e)=>v+e.hp,0);
-if(!myCVs.length||ta>dm*(t<600?1.2:0.8))for(const s of myShips){if(s.loai==='cv')continue;const g=Math.atan2(s.y-tg.y,s.x-tg.x),r={dd:230,ca:300,bb:400}[s.loai];a.diToi(s.id,tg.x+Math.cos(g)*r,tg.y+Math.sin(g)*r);}
+if(!myCVs.length||a.thoiTiet!=='mua'&&ta>dm*(t<600?1.2:0.8))for(const s of myShips){if(s.loai==='cv')continue;const g=Math.atan2(s.y-tg.y,s.x-tg.x),r={dd:230,ca:300,bb:400}[s.loai];a.diToi(s.id,tg.x+Math.cos(g)*r,tg.y+Math.sin(g)*r);}
 if(myCVs[0]&&!seen.length&&d(myCVs[0],tg)>1800)a.diToi(myCVs[0].id,tg.x,tg.y);},
 _attack(a,t,myCVs,enemyShips,myPlanes,enemyPlanes){if(!myCVs.length||!enemyShips.length)return;const M=this._m;
 if(t-M.last_attack<10||myPlanes.length>14||a.tien<40)return;
