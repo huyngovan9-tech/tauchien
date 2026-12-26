@@ -517,17 +517,17 @@ const PL={s:{cost:5,sq:1,hp:18,sp:98,col:'#e8e8e8',sc:1},f:{cost:10,sq:4,hp:18,s
 // BẢNG SÁT THƯƠNG theo loại tàu [dd,ca,bb]
 const DMG={gun:{dd:.45,ca:.18,bb:.05},hit:{dd:130,ca:110,bb:70},near:{dd:30,ca:22,bb:10},torp:{dd:200,ca:170,bb:120},aa:{dd:1.1,ca:1.5,bb:2.2}};
 let FL=[],PMX=900;const GS={};
-function glow(x,y,r,c,a){let im=GS[c];if(!im){im=GS[c]=document.createElement('canvas');im.width=im.height=64;const h=im.getContext('2d'),gr=h.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,c);gr.addColorStop(.25,c+'99');gr.addColorStop(1,c+'00');h.fillStyle=gr;h.fillRect(0,0,64,64)}g.globalAlpha=Math.max(0,Math.min(1,a));g.drawImage(im,x-r,y-r,r*2,r*2)}
+function glowAt(x,y,r,c,a){let im=GS[c];if(!im){im=GS[c]=document.createElement('canvas');im.width=im.height=64;const h=im.getContext('2d'),gr=h.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,c);gr.addColorStop(.25,c+'99');gr.addColorStop(1,c+'00');h.fillStyle=gr;h.fillRect(0,0,64,64)}g.globalAlpha=Math.max(0,Math.min(1,a));g.drawImage(im,x-r,y-r,r*2,r*2)}
 function glowPass(dt,nf){const k=.2+.8*nf;g.save();g.globalCompositeOperation='lighter';
- FL=FL.filter(f=>(f.l-=dt)>0);for(const f of FL){if(!vin(f.x,f.y,f.r*2))continue;const a=f.l/f.m;glow(f.x,f.y,f.r*(1.4-.4*a),'#ff9a2e',a*k);glow(f.x,f.y,f.r*.4,'#fff6c8',a*k)}
- for(let i=0,gn=0;i<part.length&&gn<70;i+=3){const w=part[i];if(vin(w.x,w.y,20)&&FIRES.has(w.c)){gn++;glow(w.x,w.y,4+w.s*3,'#ff7a1a',w.l/w.m*.8*k)}}
- for(const b of bul){if(!(b.w>0)&&vin(b.x,b.y,12))glow(b.x,b.y,b.st?9:6,b.e?'#ff5a1f':'#ffd23f',.8*k*Math.min(1,b.l/.15))}
- for(const b of bombs)glow(b.x,b.y,6,'#ffb347',.5*k);
-  for(const p of pyre){if(!vin(p.x,p.y,p.r*2))continue;glow(p.x,p.y,p.r*1.5,'#ff7a1a',Math.min(1,p.l/6)*.3*k*(.92+.08*sin(T*2.1+p.x)))}
+ FL=FL.filter(f=>(f.l-=dt)>0);for(const f of FL){if(!vin(f.x,f.y,f.r*2))continue;const a=f.l/f.m;glowAt(f.x,f.y,f.r*(1.4-.4*a),'#ff9a2e',a*k);glowAt(f.x,f.y,f.r*.4,'#fff6c8',a*k)}
+ for(let i=0,gn=0;i<part.length&&gn<70;i+=3){const w=part[i];if(vin(w.x,w.y,20)&&FIRES.has(w.c)){gn++;glowAt(w.x,w.y,4+w.s*3,'#ff7a1a',w.l/w.m*.8*k)}}
+ for(const b of bul){if(!(b.w>0)&&vin(b.x,b.y,12))glowAt(b.x,b.y,b.st?9:6,b.e?'#ff5a1f':'#ffd23f',.8*k*Math.min(1,b.l/.15))}
+ for(const b of bombs)glowAt(b.x,b.y,6,'#ffb347',.5*k);
+  for(const p of pyre){if(!vin(p.x,p.y,p.r*2))continue;glowAt(p.x,p.y,p.r*1.5,'#ff7a1a',Math.min(1,p.l/6)*.3*k*(.92+.08*sin(T*2.1+p.x)))}
  
  for(const q of shl){if(q.cx===undefined||q.t<0||(q.e&&!q.src.vis)||!(vin(q.cx,q.cy,90)||vin(q.x0,q.y0,50)))continue;const u=q.u,d=hyp(q.ux-q.x0,q.uy-q.y0),H=0;
-  if(u<1){const hy=q.cy-Math.sin(PI*u)*H,u2=Math.max(0,u-.05),tx=q.x0+(q.ux-q.x0)*u2,ty=q.y0+(q.uy-q.y0)*u2-Math.sin(PI*u2)*H;glow(q.cx,hy,q.big?15:10,q.e?'#ff7a26':'#ffd84a',.9*k);glow(q.cx,hy,q.big?6:4,'#fff6c8',.9*k);glow(tx,ty,q.big?10:7,q.e?'#ffb27a':'#ffe9a8',.5*k)}
-  if(q.t<.3){glow(q.x0,q.y0,q.big?6:4,'#ffffff',1-q.t/.3);const a=(1-q.t/.3)*k;glow(q.x0,q.y0,q.big?38:24,'#ffb02e',a);glow(q.x0,q.y0,q.big?12:8,'#ffffff',a)}}
+  if(u<1){const hy=q.cy-Math.sin(PI*u)*H,u2=Math.max(0,u-.05),tx=q.x0+(q.ux-q.x0)*u2,ty=q.y0+(q.uy-q.y0)*u2-Math.sin(PI*u2)*H;glowAt(q.cx,hy,q.big?15:10,q.e?'#ff7a26':'#ffd84a',.9*k);glowAt(q.cx,hy,q.big?6:4,'#fff6c8',.9*k);glowAt(tx,ty,q.big?10:7,q.e?'#ffb27a':'#ffe9a8',.5*k)}
+  if(q.t<.3){glowAt(q.x0,q.y0,q.big?6:4,'#ffffff',1-q.t/.3);const a=(1-q.t/.3)*k;glowAt(q.x0,q.y0,q.big?38:24,'#ffb02e',a);glowAt(q.x0,q.y0,q.big?12:8,'#ffffff',a)}}
  g.restore()}
 function boom(x,y,n,sz,cols,sp){if(cols===FIRE&&FL.length<60)FL.push({x,y,r:14+n*.8+sz*4,l:.45,m:.45});for(let i=0;i<n;i++){const a=R()*7,v=R()*(sp||28)+4,l=.4+R()*.7;part.push({x,y,vx:cos(a)*v,vy:sin(a)*v,l,m:l,c:cols[R()*cols.length|0],s:sz*(.5+R())})}if(part.length>PMX)part.splice(0,part.length-PMX)}
 // Vẽ hạt theo lô: gom theo (màu, mức trong suốt, tròn/vuông), mỗi lô chỉ một lệnh fill thay vì mỗi hạt một lần đặt style
@@ -2779,13 +2779,16 @@ function lblImg(k,t){const im=IM(k),ok=im.complete&&im.naturalWidth>0,S=Math.max
  LBC.set(key,c);return c}
 let last=performance.now(),nextF=0,fAvg=16.7,fSlow=0,fChk=0,AUTO_RES=true,uT=0,dT0=0,dAcc=0,mmT=0;
 // Giữ nhịp ~60 khung/giây dù màn hình 90/120/144Hz (đỡ nóng máy); nếu máy yếu kéo dài thì tự hạ độ phân giải canvas từng nấc (đặt AUTO_RES=false để tắt)
-function loop(n){if(n<nextF-2){requestAnimationFrame(loop);return}nextF+=1000/60;if(nextF<n)nextF=n;const iv=n-last;
+var lastErr='';
+// Một khung hình lỗi không được làm chết cả game
+function loop(n){requestAnimationFrame(loop);try{loopB(n)}catch(e){SF=1;console.error(e);const m=String(e&&e.stack||e).slice(0,400);if(m!==lastErr){lastErr=m;let d=$('errB');if(!d){d=document.createElement('div');d.id='errB';d.style.cssText='position:fixed;left:6px;right:6px;top:70px;z-index:999;background:#b71c1c;color:#fff;font:11px monospace;padding:8px;white-space:pre-wrap;word-break:break-all';d.onclick=()=>d.remove();document.body.append(d)}d.textContent='Lỗi game (chụp gửi lại, chạm để đóng):\n'+m}}}
+function loopB(n){if(n<nextF-2)return;nextF+=1000/60;if(nextF<n)nextF=n;const iv=n-last;
  if(AUTO_RES&&iv<200&&!document.hidden){fAvg+=(iv-fAvg)*.04;if(n-fChk>2000){fChk=n;PMX=fAvg>26?450:fAvg>21?650:900;if(fAvg>30&&!ZB&&DPRMAX>2&&(devicePixelRatio||1)>1){if(++fSlow>=2){fSlow=0;DPRMAX=Math.max(2,DPRMAX-.25);size();fAvg=16.7}}else fSlow=0}}
  const dt=cl(iv/1000,.001,.05);last=n;commTick(dt);wheelRet(dt);if(document.body.classList.contains('helm')&&(shop||state!='play'))setHelm(false);helmUpd();if(shop&&n-rT>800&&document.activeElement.id!='nmi'&&!shopBusy()){rT=n;renderShop()}
  if(state=='play'){if(!warmed){warmed=1;warmShop()}if(!TUTP){step(dt);fxs(dt)}if((msgT-=dt)<0&&$('msg').firstChild)$('msg').textContent='';if(TUTM)tutTick()}
  dAcc+=dt;if(state=='play'&&!shop||n-dT0>50){dT0=n;draw(dAcc);dAcc=0}if(n-hT>250){hT=n;const d=(8+T/HR)/24|0,x=`<div class="ch" style="flex:1">🕒 <b>${clock(dayInfo(T).h)}</b><span>${phaseName(dayInfo(T).h)}, ${WEA().n.toLowerCase()}</span></div><div class="ch">📅 <b>${d+1}</b></div><div class="ch y">⭐ <b>${pts|0}</b></div><div class="ch">🚢 <b>${mine().filter(s=>!s.sup).length}</b></div><div class="ch">🛩 <b>${carriers().reduce((m,h)=>m+total(h),0)}</b></div>`;if($('tx')._h!==x){$('tx')._h=x;$('tx').innerHTML=E(x)}barsUpd()}
  if(n-uT>66){uT=n;tb.forEach((b,i)=>{const t=teams[i],x='Đội '+(i+1)+'\n'+(Object.keys(NAME).filter(k=>t.n[k]).map(k=>ICON[k]+t.n[k]).join(' ')||'trống');setT(b,x);b.classList.toggle('on',sel==i)});
- for(const[id,x]of[['ff','⚓ '+FF[ff][0]],['view','👁 '+VIEWS[view]],['st','⚔ Mô phỏng']])setT($(id),x)}requestAnimationFrame(loop)}
+ for(const[id,x]of[['ff','⚓ '+FF[ff][0]],['view','👁 '+VIEWS[view]],['st','⚔ Mô phỏng']])setT($(id),x)}}
 const tb=[...document.querySelectorAll('[data-t]')];
 tb.forEach((b,i)=>b.onclick=()=>{act();sel=i;say('Chạm radar hoặc biển để xuất kích đội '+(i+1))});
 const next=(o,v)=>{const a=Object.keys(o);return a[(a.indexOf(v)+1)%a.length]},open=v=>{act();setHelm(false);if(state=='play'){shop=shop&&shop.v==v?false:{v};renderShop()}};
