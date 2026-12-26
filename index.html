@@ -2944,7 +2944,7 @@ function simShip(n,t,x,y,h){SIM.team[n].sinh=(SIM.team[n].sinh||0)+1;const s=shi
 function simStart(L){save();start();shop=false;renderShop();ships=[];planes=[];me=ship(0,'cv',0,0,0,1);
  SIM={id:Date.now(),hoc:localStorage.getItem('tc2_ai'),log:[],ring:1,vec:1,det:0,chat:0,cam:{x:0,y:0},fol:-1,hide:0,spd:1,t:0,ui:0,ai:0,team:{}};
  const a0=R()*2*PI;L.forEach((n,i)=>{const a=a0+i*2*PI/L.length,q=7000;const M=SIM.team[n]={tien:3000,xang:0,log:[],seen:-999,r:q,tr:0,trail:[],pat:1,img:new Image()};M.img.src=simAvt(n);M.lead=simShip(n,'cv',cos(a)*q,sin(a)*q,a+PI/2);khoiDau(n)});cq=[];
- zoom=.09;document.body.classList.add('sim');SIM.vec=0;SIM.ring=0;const tap=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=b.dataset.s;if(v=='q'){SIM.xong||ghiNK();SIM.hoc?localStorage.setItem('tc2_ai',SIM.hoc):localStorage.removeItem('tc2_ai');location.reload()}if(v=='x')SIM.spd={0:1,1:4,4:10,10:0}[SIM.spd];if(v=='c')SIM.fol=-1;if(v=='f'){SIM.fol=SIM.fol==+b.dataset.n?-1:+b.dataset.n;if(SIM.fol>0)zoom=.3}if(v=='r')SIM.ring^=1;if(v=='v')SIM.vec^=1;if(v=='d'){SIM.det=SIM.det==+b.dataset.n?0:+b.dataset.n;SIM.chat=0}if(v=='t'){SIM.chat^=1;SIM.det=0}if(v=='h')SIM.hide^=1;if(v=='m')SIM.menu^=1;simPanel()};
+ zoom=.09;document.body.classList.add('sim');SIM.vec=0;SIM.ring=0;const tap=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=b.dataset.s;if(v=='q'){SIM.xong||ghiNK();SIM.hoc?localStorage.setItem('tc2_ai',SIM.hoc):localStorage.removeItem('tc2_ai');location.reload()}if(v=='x')SIM.spd={0:1,1:4,4:10,10:0}[SIM.spd];if(v=='c')SIM.fol=-1;if(v=='f'){SIM.fol=SIM.fol==+b.dataset.n?-1:+b.dataset.n;if(SIM.fol>0)zoom=.3}if(v=='r')SIM.ring^=1;if(v=='v')SIM.vec^=1;if(v=='d'){SIM.det=SIM.det==+b.dataset.n?0:+b.dataset.n;SIM.chat=0}if(v=='t'){SIM.chat^=1;SIM.det=0}if(v=='h')SIM.hide^=1;simPanel()};
  for(const id of['simT','simP']){const d=document.createElement('div');d.id=id;d.onpointerdown=tap;d.onclick=e=>{if(e.target.closest('[data-l]'))simTai()};document.body.append(d)}}
 const XANG={s:4,f:5,b:8,t:8},TENMB={s:'trinh sát',f:'tiêm kích',b:'ném bom',t:'ngư lôi'};
 const kho=c=>c.kho||(c.cho=[],c.lo={},c.kho={s:3,f:8,b:6,t:6});
@@ -3058,17 +3058,12 @@ function simStep(dt){MN=null;T+=dt;SIM.t+=dt;wxTick();const think=(SIM.ai-=dt)<=
  napTick(dt);planes=planes.filter(p=>!p.dead);
  for(const p of planes)if(!p.dying){const k=Math.floor(p.x/32)*1e5+Math.floor(p.y/32),L=GR[0].get(k);L?L.push(p):GR[0].set(k,[p])}
  shots(dt);if((SIM.ui-=dt)<=0){SIM.ui=.5;simPanel()}}
-function simPanel(){const ids=Object.keys(SIM.team),ev=SIM.ev||(SIM.ev=[]),TAU_={cv:'tàu sân bay',bb:'thiết giáp hạm',ca:'tuần dương hạm',dd:'khu trục hạm'};
- const D=ids.map(n=>{const M=SIM.team[n],all=ships.filter(s=>s.e==n&&!s.sup),a=all.filter(s=>!s.sink),hp=a.reduce((v,s)=>v+s.hp,0);
-  for(const s of all)if(s.sink&&!s.evd){s.evd=1;M.mat=(M.mat||0)+1;ev.unshift({n,x:'mất '+(TAU_[s.t]||'tàu'),t:SIM.t})}
-  if(!a.length&&!M.out){M.out=SIM.t||.1;ev.unshift({n,x:'bị loại',t:SIM.t})}
-  M.top=Math.max(M.top||0,hp);const h=M.ls||(M.ls=[]);h.push([SIM.t,hp]);while(h.length>1&&SIM.t-h[0][0]>20)h.shift();
-  return{n,M,a,hp,roi:Math.round((h[0][1]-hp)/(M.top||1)*100)}}).sort((p,q)=>q.hp-p.hp||(q.M.out||0)-(p.M.out||0));
- ev.length=Math.min(ev.length,20);const live=D.filter(d=>d.a.length),over=live.length<2,sum=D.reduce((v,d)=>v+d.hp,0)||1;if(over&&!ships.some(s=>s.sink))SIM.spd=0;
- const nut=(v,x,on)=>`<button data-s="${v}" class="${on?'on':''}">${x}</button>`,set=(id,h)=>{const e=$(id);if(e._h!==h)e.innerHTML=e._h=h};
- set('simT',`<b>${over?'🏆 '+(live[0]?ARENA.p[live[0].n].ten+' thắng':'Hoà'):mmss(SIM.t)+' · còn '+live.length+' phe'}</b>`+(over?'<button data-l>⬇ Log</button>':nut('x',SIM.spd?'x'+SIM.spd:'⏸'))+nut('m','☰',SIM.menu)+nut('q','✕')+`<div class="pw">${ids.map(n=>{const d=D.find(d=>d.n==n);return `<span style="width:${d.hp/sum*100|0}%;background:${MAU[n]}"></span>`}).join('')}</div>`+(SIM.menu?'<nav>'+nut('c','Toàn cảnh',SIM.fol<0)+nut('v','Đường đi',SIM.vec)+nut('r','Vòng tàu',SIM.ring)+nut('t','Nhật ký',SIM.chat)+nut('h','Bảng phe',!SIM.hide)+'</nav>':''));
- set('simP',SIM.hide?'':(ev.length?'<aside>'+ev.slice(0,3).map(e=>`${mmss(e.t)} <span style="color:${MAU[e.n]}">${ARENA.p[e.n].ten}</span> ${e.x}`).join('<br>')+'</aside>':'')+D.map((d,i)=>`<button data-s="f" data-n="${d.n}" class="${SIM.fol==d.n?'on':''}${d.a.length?'':' out'}" style="--c:${MAU[d.n]}"><strong>${i+1}</strong><b>${ARENA.p[d.n].ten}</b><s>${d.roi>0?'▼'+d.roi+'%':''}</s><i><u style="width:${d.hp/(d.M.top||1)*100|0}%"></u></i><small>${d.a.length?`còn ${d.a.length} tàu · chìm ${d.M.mat||0} · ${planes.filter(p=>p.e==d.n&&!p.dying).length} máy bay`:'bị loại lúc '+mmss(d.M.out)}</small><em data-s="d" data-n="${d.n}">ⓘ</em></button>`).join(''));
- simBang();$('simD').style.top=($('simT').getBoundingClientRect().bottom+6)+'px'}
+function simPanel(){const ids=Object.keys(SIM.team),alive=ids.filter(n=>ships.some(s=>s.e==n&&!s.sink&&!s.sup));
+ const over=alive.length<2;if(over&&!ships.some(s=>s.sink))SIM.spd=0;
+ const nut=(v,x,on=1)=>`<button data-s="${v}" style="opacity:${on?1:.4}">${x}</button>`;
+ $('simT').innerHTML=`<b>${over?'🏆 '+(alive[0]?ARENA.p[alive[0]].ten+' thắng':'Hoà'):mmss(SIM.t)}</b>`+(over?'<button data-l>⬇ Log</button>':nut('x',SIM.spd?'x'+SIM.spd:'⏸'))+nut('c','🎥',SIM.fol<0)+nut('v','↗',SIM.vec)+nut('r','◎',SIM.ring)+nut('t','💬',SIM.chat)+nut('h',SIM.hide?'☰':'▼')+nut('q','✕');
+ $('simP').innerHTML=SIM.hide?'':'<div>'+ids.map(n=>{const M=SIM.team[n],a=ships.filter(s=>s.e==n&&!s.sink),hp=a.reduce((v,s)=>v+(s.sup?0:s.hp),0),mx=M.top=Math.max(M.top||0,a.reduce((v,s)=>v+(s.sup?0:s.mx),0))||1;return `<button data-s="f" data-n="${n}" class="${SIM.fol==n?'on':''}" style="--c:${MAU[n]};opacity:${a.length?1:.35}"><img src="${M.img.src}"><span><b>${ARENA.p[n].ten}</b>🚢${a.length} ✈${planes.filter(p=>p.e==n&&!p.dying).length} 💰${M.tien|0}<i style="background:linear-gradient(90deg,var(--c) ${hp/mx*100}%,#ffffff33 0)"></i></span><em data-s="d" data-n="${n}">⋮</em></button>`}).join('')+'</div>';
+ $('comm').style.bottom=($('simP').offsetHeight+12)+'px';simBang()}
 function simBang(){let el=$('simD');if(!el){el=document.createElement('div');el.id='simD';el.onclick=e=>{if(e.target.closest('[data-l]'))simTai()};document.body.append(el)}
  let h='';const n=SIM.det;
  if(SIM.chat)h='<button data-l>⬇ Tải log</button>'+(SIM.log.slice(-80).reverse().map(l=>`<p style="color:${MAU[l.n]}">${dong(l)}</p>`).join('')||'<p>Chưa có log</p>');
@@ -3095,17 +3090,9 @@ function simMarks(){const z=g.getTransform().a;if(z>.25*dpr)return;const d=3*dpr
 function simRing(s){g.strokeStyle=MAU[s.e];g.lineWidth=2/g.getTransform().a;g.beginPath();g.arc(s.x,s.y,SH[s.t].L*.6,0,7);g.stroke()}
 $('st').onclick=simMenu;
 </script><script>{let y=0;const m=document.getElementById('shop');m.addEventListener('scroll',e=>{if(e.target.className=='pg')y=e.target.scrollTop},true);new MutationObserver(()=>{const p=m.querySelector('.shx>div>.pg');if(p)p.scrollTop=y}).observe(m,{childList:true,subtree:true})}</script>
-<style>html body.sim #comm{display:none!important}
-body.sim #simT{flex-wrap:wrap}body.sim #simT button{border:0;border-radius:8px;background:#ffffff14;color:#fff;min-width:40px}body.sim #simT button.on{background:#2c6690}
-body.sim #simT nav{display:flex;flex-wrap:wrap;gap:6px;width:100%}body.sim #simT nav button{flex:1}
-body.sim #simT .pw{display:flex;gap:2px;width:100%;height:10px;border-radius:5px;overflow:hidden}
-body.sim #simP{max-height:42vh;overflow:auto;background:#0b1b2be6;border-radius:12px;padding:4px 0}
-body.sim #simP aside{padding:2px 10px 4px;font-size:11px;line-height:1.6;border-bottom:1px solid #ffffff22}
-body.sim #simP button{width:100%;display:grid;grid-template-columns:20px minmax(0,1fr) auto 34px;column-gap:8px;align-items:center;min-height:0;margin:0;padding:4px 4px 4px 8px;border:0;border-radius:0;background:none;color:#fff;text-align:left}
-body.sim #simP button.on{background:#1b3d5c}body.sim #simP button.out{opacity:.45}
-body.sim #simP strong{grid-area:1/1/4/2;font-size:16px;color:var(--c)}body.sim #simP b{grid-area:1/2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.sim #simP s{grid-area:1/3;text-decoration:none;color:#ff7b6b;font-size:11px}body.sim #simP i{grid-area:2/2/3/4;height:7px;background:#ffffff22;border-radius:4px}
-body.sim #simP u{display:block;height:100%;background:var(--c);border-radius:4px;text-decoration:none}body.sim #simP small{grid-area:3/2/4/4;font-size:11px;opacity:.75}
-body.sim #simP em{grid-area:1/4/4/5;font-size:18px;text-align:center}
+<style>body.sim #simT{gap:4px;padding:4px}body.sim #simT b{padding-left:6px;white-space:nowrap}
+body.sim #simT button{min-width:38px;min-height:38px;padding:0 6px;border:0;border-radius:8px;background:#ffffff1f;color:#fff}
+body.sim #simP span{display:flex;flex-direction:column;gap:3px}body.sim #simP span b{order:-2;overflow:hidden;text-overflow:ellipsis}
+body.sim #simP i{order:-1;width:100%;height:6px;border-radius:3px}
 </style>
 </body></html>
