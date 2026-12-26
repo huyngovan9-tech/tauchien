@@ -2703,13 +2703,6 @@ let DPRMAX=2.5;function size(){dpr=Math.min(DPRMAX,devicePixelRatio||1);W=innerW
 addEventListener('resize',size);size();
 const VIEWS=['Hạm đội','Phi đội','Địch'];
 function focus(){if(SIM)return simCam();if(FIN){pan.x=pan.y=0;return me}if(TUTM&&TUT.pin){const te=TUT.en;if(te&&te.vis&&ships.includes(te)){pan.x=pan.y=0;return te}const sp=planes.find(q=>!q.e&&q.k=='s'&&!q.dead&&!q.dying);if(sp){pan.x=pan.y=0;return sp}}if(view==1){const p=lead.find(p=>!p.dead&&!p.dying);if(p)return closest(ships.filter(s=>s.e&&s.vis&&!s.sink),p,240)||p}if(view==2){const s=ships.find(s=>s.e&&s.vis&&!s.sink);if(s)return{x:s.x,y:s.y}}return $('helmP').classList.contains('open')?HS():me}
-const FSC=new WeakMap;
-function farShip(s){if(s.sink)return drawShip(s);const k=K*dpr,n=performance.now();let C=FSC.get(s);if(!C)FSC.set(s,C={c:document.createElement('canvas'),t:-1e9});
- if(n-C.t>400||Math.abs(k/C.k-1)>.15||Math.abs(s.h-C.h)>.06){const px=Math.max(2,Math.ceil(SH[s.t].L*1.6*k)),old=g;C.c.width=C.c.height=px;
-  g=C.c.getContext('2d');try{g.setTransform(k,0,0,k,px/2-s.x*k,px/2-s.y*k);drawShip(s)}finally{g=old}C.t=n;C.k=k;C.h=s.h;C.w=px/k}
- g.drawImage(C.c,s.x-C.w/2,s.y-C.w/2,C.w,C.w)}
-function farPlanes(){const d=3.5/K,by={};for(const p of planes)if(p.vis&&vin(p.x,p.y,40)){const col=SIM?MAU[p.e]:p.e?'#ff5252':'#ffffff';(by[col]||(by[col]=[])).push(p)}
- for(const col in by){g.beginPath();for(const p of by[col]){const u=cos(p.a)*d,v=sin(p.a)*d;g.moveTo(p.x+u,p.y+v);g.lineTo(p.x-u*.7-v*.7,p.y-v*.7+u*.7);g.lineTo(p.x-u*.7+v*.7,p.y-v*.7-u*.7)}g.fillStyle=col;g.fill()}}
 const GLW={};function glow(col){let c=GLW[col];if(c)return c;c=GLW[col]=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
  [[0,''],[.18,'cc'],[.5,'44'],[1,'00']].forEach(([o,a])=>gr.addColorStop(o,col+a));x.fillStyle=gr;x.fillRect(0,0,64,64);return c}
 function draw(dt){
@@ -2719,13 +2712,13 @@ function draw(dt){
  g.fillStyle='#eaf6ff';{for(let i=0;i<8;i++)WB[i].length=0;for(const w of K<.2?[]:wk){if(!vin(w.x,w.y,4))continue;WB[Math.min(7,(Math.min(1,w.l/w.m*1.4)*8)|0)].push(w)}for(let i=0;i<8;i++){const L=WB[i];if(!L.length)continue;g.globalAlpha=(i+.5)/16;for(const w of L)g.fillRect(w.x-1,w.y-1,w.s,w.s)}}g.globalAlpha=1;
  for(const w of K<.2?[]:deb){if(!vin(w.x,w.y,12))continue;g.fillStyle=w.c;if(w.rt){g.save();g.translate(w.x,w.y);g.rotate(w.a);g.fillRect(-w.w/2,-w.h/2,w.w,w.h);g.restore()}else g.fillRect(w.x-w.w/2,w.y-w.h/2,w.w,w.h)}
  for(const t of torp){const L=Math.min(t.tl||0,38),ca=cos(t.a),sa=sin(t.a);g.lineWidth=1.8;g.strokeStyle='rgba(235,248,255,.6)';g.beginPath();g.moveTo(t.x-ca*L,t.y-sa*L);g.lineTo(t.x,t.y);g.stroke();g.save();g.translate(t.x,t.y);g.rotate(t.a);g.fillStyle='#e8eef2';g.fillRect(-3,-1,6,2);g.fillStyle=t.e?'#ff5252':'#ffd54f';g.fillRect(2,-1,1.4,2);g.restore()}
- if(SIM&&SIM.vec)simRoutes();for(const s of ships){if((s.vis||s.sink)&&vin(s.x,s.y,SH[s.t].L*.7)){K<.2?farShip(s):drawShip(s);if(SIM&&SIM.ring)simRing(s)}}
+ if(SIM&&SIM.vec)simRoutes();for(const s of ships){if((s.vis||s.sink)&&vin(s.x,s.y,SH[s.t].L*.7)){if(!(SIM&&K<=.25))drawShip(s);if(SIM&&SIM.ring)simRing(s)}}
  for(const w of part){if(w.top||(K<.2&&w.s*K<.6)||!vin(w.x,w.y,w.s+24))continue;pbPut(w.rd?1:0,w.c,Math.max(w.l/w.m,0)*(w.rd?(w.al||.5):1),w.x,w.y,w.s)}pbFlush();
  for(const b of bombs){g.fillStyle='#111';g.fillRect(b.x-1,b.y-1,2,3)}
- g.imageSmoothingEnabled=true;if(K<.2)farPlanes();else for(const p of planes)if(p.vis&&vin(p.x,p.y,40))drawPlane(p);g.imageSmoothingEnabled=false;if(SIM&&SIM.ring)simMarks();for(const w of part)if(w.top&&(K>=.2||w.s*K>=.6)&&vin(w.x,w.y,w.s+8))pbPut(0,w.c,Math.max(w.l/w.m,0)*.9,w.x-w.s/2,w.y-w.s/2,w.s);pbFlush();
+ g.imageSmoothingEnabled=true;if(!(SIM&&K<=.25))for(const p of planes)if(p.vis&&vin(p.x,p.y,40))drawPlane(p);g.imageSmoothingEnabled=false;for(const w of part)if(w.top&&(K>=.2||w.s*K>=.6)&&vin(w.x,w.y,w.s+8))pbPut(0,w.c,Math.max(w.l/w.m,0)*.9,w.x-w.s/2,w.y-w.s/2,w.s);pbFlush();
  hieuUng();const di=dayInfo(T);
  if(di.tint){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.fillStyle='rgb('+di.tint.join(',')+')';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over';g.setTransform(k,0,0,k,cv.width/2-cam.x*k,cv.height/2-cam.y*k)}
- if(di.nf>.05){for(const w of part)if(vin(w.x,w.y,10)&&FIRES.has(w.c))pbPut(0,w.c,di.nf*Math.max(w.l/w.m,0),w.x,w.y,w.s);pbFlush();
+ if(di.nf>.05&&!(SIM&&K<=.25)){for(const w of part)if(vin(w.x,w.y,10)&&FIRES.has(w.c))pbPut(0,w.c,di.nf*Math.max(w.l/w.m,0),w.x,w.y,w.s);pbFlush();
   g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;for(const s of ships){if(s.sink||!s.vis||!vin(s.x,s.y,SH[s.t].L))continue;const S=SH[s.t],c=cos(s.h),m=sin(s.h);g.fillStyle=s.e?'#ff5252':'#ffe9a0';
    const lt=(f,l,col,r,a)=>{const x=s.x+c*f-m*l,y=s.y+m*f+c*l,d=Math.max(22*r,14/K),p=Math.max(2.6*r,2.4/K);g.globalAlpha=di.nf*(a||1);g.drawImage(glow(col),x-d/2,y-d/2,d,d);g.fillStyle=col;g.fillRect(x-p/2,y-p/2,p,p)},w=S.w*.5,L=S.L,n=Math.max(2,L/30|0);
    if(K<.2)lt(0,0,'#ffd98a',2);else{lt(0,0,'#ffffff',1);lt(-L*.5,0,'#fff3c0',1);lt(L*.3,-w,'#ff3b3b',1);lt(L*.3,w,'#3bff6a',1);for(let i=0;i<n;i++)lt(-L*.3+L*.55*i/Math.max(1,n-1),0,'#ffd98a',.8,.6)}}
@@ -2747,6 +2740,7 @@ function draw(dt){
   g.globalAlpha=1;{const hp=pt(q.u),h2=pt(Math.max(0,q.u-.02)),an=Math.atan2(hp[1]-h2[1],hp[0]-h2[0]);g.save();g.translate(hp[0],hp[1]);g.rotate(an);g.fillStyle='#3a3a3a';g.fillRect(-2.6,-1,4.2,2);g.fillStyle=q.e?'#ff9e40':'#ffd84a';g.fillRect(1.6,-1,1.6,2);g.restore()}
   g.lineCap='butt'}g.globalAlpha=1;
  glowPass(dt,di.nf);g.globalAlpha=1;
+ if(SIM)simMarks();
  wxDraw();
  const mkOn=mark&&(mark.t-=dt)>0;radDraw(mkOn);
  if(state=='play'&&!me.sink&&!SIM)arrows()}
@@ -3096,6 +3090,7 @@ function simPatrol(n,M,dt,th){const own=ships.filter(s=>s.e==n&&!s.sink&&!s.sup)
 function simRoutes(){const z=g.getTransform().a;g.strokeStyle='#fff';g.globalAlpha=.5;g.lineWidth=2*dpr/z;g.setLineDash([12*dpr/z,10*dpr/z]);g.beginPath();g.arc(0,0,vungR(),0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;for(const n in SIM.team){const M=SIM.team[n],c=M.lead;if(c.sink)continue;g.strokeStyle=MAU[n];g.lineWidth=2.5*dpr/z;g.globalAlpha=.65;g.beginPath();for(const[x,y]of M.trail)g.lineTo(x,y);g.lineTo(c.x,c.y);g.stroke();
  if(M.pat){const a=Math.atan2(c.y,c.x);g.setLineDash([8*dpr/z,7*dpr/z]);g.beginPath();g.arc(0,0,M.r,a,a+1.5);g.stroke();g.setLineDash([])}g.globalAlpha=1}}
 function simMarks(){const z=g.getTransform().a;if(z>.25*dpr)return;const d=3*dpr/z,r=13*dpr/z;for(const p of planes)if(!p.dying){g.fillStyle=MAU[p.e];g.fillRect(p.x-d/2,p.y-d/2,d,d)}
+ for(const q of ships){if(q.sink||!q.vis||!vin(q.x,q.y,20))continue;g.beginPath();g.arc(q.x,q.y,(q.t=='cv'?5.5:4)*dpr/z,0,7);g.fillStyle=MAU[q.e];g.fill();g.lineWidth=dpr/z;g.strokeStyle='#000a';g.stroke()}
  g.imageSmoothingEnabled=true;for(const n in SIM.team){const M=SIM.team[n],c=M.lead;if(!c.sink)g.drawImage(M.img,c.x-r,c.y-r,2*r,2*r)}g.imageSmoothingEnabled=false}
 function simRing(s){g.strokeStyle=MAU[s.e];g.lineWidth=2/g.getTransform().a;g.beginPath();g.arc(s.x,s.y,SH[s.t].L*.6,0,7);g.stroke()}
 $('st').onclick=simMenu;
