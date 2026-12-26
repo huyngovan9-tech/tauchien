@@ -1036,9 +1036,9 @@ function shipLayer(s,part,sk){
 function drawShip(s){
  const t=s.t,S=SH[t],L=S.L,V=shipV(t,s.vcf||s.cf),hl=V[0],en=V[1],wp=V[2],ax=V[3],cvv=t=='cv',D=DS[t]||DS.dd,K=L/520,N=520,hb=D.B*(hl==2?.88:1)/2,
   MSt=MS.get(s),GT=MSt&&MSt.gn,AM=MSt&&MSt.aa,e=s.e?1:0,sk=s.sink?1:0,rp=t=='su'&&s.sup&&s.sup.kind=='repair'?1:0;
- const m0=g.getTransform(),X=aaCache(s,hl),G=X.G,aw=X.aw,man=g.canvas===cv;let Rk=Math.ceil(Math.log2(Math.max(1.3*((man&&SZ)||hyp(m0.a,m0.b))*K,.02))*2);if(man)Rk=Math.min(Rk,6);let Rs=Math.pow(2,Rk/2);
+ const m0=g.getTransform(),X=aaCache(s,hl),G=X.G,aw=X.aw,man=g.canvas===cv;let Rk=Math.ceil(Math.log2(Math.max(1.3*(man?Math.min(SZ||1e9,hyp(m0.a,m0.b)/SF):hyp(m0.a,m0.b))*K,.02))*2);if(man)Rk=Math.min(Rk,6);let Rs=Math.pow(2,Rk/2);
  let hg=0;if(cvv){if(s.hg){let r=10;const fa=Math.min(s.hg.f.length,r);r-=fa;const fb=Math.min(s.hg.b.length,r);r-=fb;const ft=Math.min(s.hg.t.length,r);r-=ft;const fs=Math.min(s.hg.s.length,r);hg=(((fa*11+fb)*11+ft)*11+fs)+1}else hg=-1}
- const sg=(((((hl*8+en)*8+ax)*8+wp)*2+e)*2+sk)*2+rp;let C=SHW.get(s);if(C&&man&&C.rk!==Rk){if(LAI>0)LAI--;else{Rk=C.rk;Rs=Math.pow(2,Rk/2)}}
+ const sg=(((((hl*8+en)*8+ax)*8+wp)*2+e)*2+sk)*2+rp;let C=SHW.get(s);if(C&&man&&C.rk!==Rk){if(!ZB&&LAI>0)LAI--;else{Rk=C.rk;Rs=Math.pow(2,Rk/2)}}
  if(C&&C.sg===sg&&C.g===G.id&&C.rk===Rk&&C.hg===hg&&C.t===t&&!C.a.dead&&(!C.b||!C.b.dead)){C.a.u=++SHF;if(C.b)C.b.u=SHF}
  else{
   const LY=D.B*.65+20;C={sg,g:G.id,rk:Rk,hg,t,a:null,b:null,tr:[],tq:[]};SHW.set(s,C);
@@ -1080,9 +1080,15 @@ function drawShip(s){
 // Khung nhẹ của máy bay ném / ngư lôi / trinh sát = cánh đôi (2 tầng cánh, thanh giằng, bánh cố định); các khung khác = cánh đơn.
 const PD={f:{L:236,sp:148,ch:62,tcr:.45,wx:8,fw:11,cw:15,tps:44,tpc:30},b:{L:262,sp:178,ch:72,tcr:.55,wx:0,fw:15,cw:17,tps:72,tpc:46},t:{L:290,sp:214,ch:96,tcr:.6,wx:12,fw:20,cw:19,tps:84,tpc:52},s:{L:294,sp:188,ch:62,tcr:.6,wx:15,fw:14,cw:16,tps:62,tpc:36}},PK=.6/26*1.4;
 const PSC=new Map(),PLAST=new Map();var SZ=0,SZK=0,SZT=0,LAI=0,LAIP=0,PPX=0;
-function zTick(k){const n=performance.now();if(k!==SZK){SZK=k;SZT=n}if(!SZ||n-SZT>200)SZ=k;LAI=1;LAIP=3}
+// Chuyển chấm <-> phương tiện liền mạch (chế độ mô phỏng): t=0 là chấm, t=1 là phương tiện đủ cỡ
+var SF=1;function simT(){if(!SIM)return 1;const x=cl((K-.18)/.2,0,1);return x*x*(3-2*x)}
+function shipLOD(s){const t=simT();if(t<=0)return;if(t>=1)return drawShip(s);const a=Math.min(1,9/(SH[s.t].L*K));SF=a+(1-a)*t;g.save();g.translate(s.x,s.y);g.scale(SF,SF);g.translate(-s.x,-s.y);drawShip(s);g.restore();SF=1}
+var ZT=0,ZL=0,ZB=false,WVP=null;
+// Zoom mượt: trượt dần tới mức đích; code khác gán zoom trực tiếp thì huỷ
+function zAnim(dt){if(!ZT)return;if(zoom!==ZL){ZT=0;return}zoom*=Math.pow(ZT/zoom,1-Math.exp(-18*dt));if(Math.abs(ZT/zoom-1)<.002){zoom=ZT;ZT=0}ZL=zoom}
+function zTick(k){const n=performance.now();if(k!==SZK){SZK=k;SZT=n}ZB=n-SZT<220;if(!SZ||!ZB)SZ=k;LAI=1;LAIP=ZB?0:3}
 function planeSpr(p,V,Q){
- const sk=(SZ||K*dpr)*PK,Rs=Math.pow(2,Math.ceil(Math.log2(Math.max(1.3*sk,.02))*2)/2),am=p.ammo,
+ const sk=Math.min(SZ||1e9,K*dpr)*PK,Rs=Math.pow(2,Math.ceil(Math.log2(Math.max(1.3*sk,.02))*2)/2),am=p.ammo,
   key=p.k+'|'+V.join('')+'|'+(p.e?SIM?MAU[p.e]:1:0)+(p.dying?1:0)+(p.hp<p.hp0*.6?1:0)+(p.fx=='tail'?1:0)+(p.load?1:0)+(p.drop?1:0)+(am>=2?2:am>=1?1:am?3:0)+'|'+(p.wb||0)+'|'+Rs;
  let s=PSC.get(key);if(s){PSC.delete(key);PSC.set(key,s);return s}
  const base=key.slice(0,key.lastIndexOf('|')),cu=PSC.get(PLAST.get(base));if(cu&&LAIP<=0)return cu;LAIP--;
@@ -2706,21 +2712,21 @@ function focus(){if(SIM)return simCam();if(FIN){pan.x=pan.y=0;return me}if(TUTM&
 const GLW={};function glow(col){let c=GLW[col];if(c)return c;c=GLW[col]=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
  [[0,''],[.18,'cc'],[.5,'44'],[1,'00']].forEach(([o,a])=>gr.addColorStop(o,col+a));x.fillStyle=gr;x.fillRect(0,0,64,64);return c}
 function draw(dt){
- K=Math.min(W,H)/340*zoom;zTick(K*dpr);const f=focus(),q=1-Math.exp(-5*dt);cam.x+=(f.x+pan.x-cam.x)*q;cam.y+=(f.y+pan.y-cam.y)*q;const k=K*dpr;
+ zAnim(dt);K=Math.min(W,H)/340*zoom;zTick(K*dpr);const f=focus(),q=1-Math.exp(-5*dt);cam.x+=(f.x+pan.x-cam.x)*q;cam.y+=(f.y+pan.y-cam.y)*q;const k=K*dpr;
  g.setTransform(k,0,0,k,cv.width/2-cam.x*k,cv.height/2-cam.y*k);g.imageSmoothingEnabled=false;
- const hw=W/2/K,hh=H/2/K;VB=[cam.x-hw-50,cam.x+hw+50,cam.y-hh-50,cam.y+hh+50];const o=(T||0)*6%256;if(K<.2){g.fillStyle='#1b5a8a';g.fillRect(cam.x-hw,cam.y-hh,hw*2,hh*2)}else for(let x=Math.floor((cam.x-hw)/256);x<=Math.floor((cam.x+hw)/256)+1;x++)for(let y=Math.floor((cam.y-hh)/256);y<=Math.floor((cam.y+hh)/256);y++)g.drawImage(wv,x*256-o,y*256,257,257);
+ const hw=W/2/K,hh=H/2/K;VB=[cam.x-hw-50,cam.x+hw+50,cam.y-hh-50,cam.y+hh+50];const o=(T||0)*6%256;if(K>.2){g.translate(-o,0);g.fillStyle=WVP||(WVP=g.createPattern(wv,'repeat'));g.fillRect(cam.x-hw+o,cam.y-hh,hw*2,hh*2);g.translate(o,0)}if(K<.28){g.globalAlpha=Math.min(1,(.28-K)/.08);g.fillStyle='#1b5a8a';g.fillRect(cam.x-hw,cam.y-hh,hw*2,hh*2);g.globalAlpha=1}
  g.fillStyle='#eaf6ff';{for(let i=0;i<8;i++)WB[i].length=0;for(const w of K<.2?[]:wk){if(!vin(w.x,w.y,4))continue;WB[Math.min(7,(Math.min(1,w.l/w.m*1.4)*8)|0)].push(w)}for(let i=0;i<8;i++){const L=WB[i];if(!L.length)continue;g.globalAlpha=(i+.5)/16;for(const w of L)g.fillRect(w.x-1,w.y-1,w.s,w.s)}}g.globalAlpha=1;
  for(const w of K<.2?[]:deb){if(!vin(w.x,w.y,12))continue;g.fillStyle=w.c;if(w.rt){g.save();g.translate(w.x,w.y);g.rotate(w.a);g.fillRect(-w.w/2,-w.h/2,w.w,w.h);g.restore()}else g.fillRect(w.x-w.w/2,w.y-w.h/2,w.w,w.h)}
  for(const t of torp){const L=Math.min(t.tl||0,38),ca=cos(t.a),sa=sin(t.a);g.lineWidth=1.8;g.strokeStyle='rgba(235,248,255,.6)';g.beginPath();g.moveTo(t.x-ca*L,t.y-sa*L);g.lineTo(t.x,t.y);g.stroke();g.save();g.translate(t.x,t.y);g.rotate(t.a);g.fillStyle='#e8eef2';g.fillRect(-3,-1,6,2);g.fillStyle=t.e?'#ff5252':'#ffd54f';g.fillRect(2,-1,1.4,2);g.restore()}
- if(SIM&&SIM.vec)simRoutes();for(const s of ships){if((s.vis||s.sink)&&vin(s.x,s.y,SH[s.t].L*.7)){if(!(SIM&&K<=.25))drawShip(s);if(SIM&&SIM.ring)simRing(s)}}
+ if(SIM&&SIM.vec)simRoutes();for(const s of ships){if((s.vis||s.sink)&&vin(s.x,s.y,SH[s.t].L*.7)){shipLOD(s);if(SIM&&SIM.ring)simRing(s)}}
  for(const w of part){if(w.top||(K<.2&&w.s*K<.6)||!vin(w.x,w.y,w.s+24))continue;pbPut(w.rd?1:0,w.c,Math.max(w.l/w.m,0)*(w.rd?(w.al||.5):1),w.x,w.y,w.s)}pbFlush();
  for(const b of bombs){g.fillStyle='#111';g.fillRect(b.x-1,b.y-1,2,3)}
- g.imageSmoothingEnabled=true;if(!(SIM&&K<=.25))for(const p of planes)if(p.vis&&vin(p.x,p.y,40))drawPlane(p);g.imageSmoothingEnabled=false;for(const w of part)if(w.top&&(K>=.2||w.s*K>=.6)&&vin(w.x,w.y,w.s+8))pbPut(0,w.c,Math.max(w.l/w.m,0)*.9,w.x-w.s/2,w.y-w.s/2,w.s);pbFlush();
+ g.imageSmoothingEnabled=true;if(simT()>0)for(const p of planes)if(p.vis&&vin(p.x,p.y,40))drawPlane(p);g.imageSmoothingEnabled=false;for(const w of part)if(w.top&&(K>=.2||w.s*K>=.6)&&vin(w.x,w.y,w.s+8))pbPut(0,w.c,Math.max(w.l/w.m,0)*.9,w.x-w.s/2,w.y-w.s/2,w.s);pbFlush();
  hieuUng();const di=dayInfo(T);
  if(di.tint){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.fillStyle='rgb('+di.tint.join(',')+')';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over';g.setTransform(k,0,0,k,cv.width/2-cam.x*k,cv.height/2-cam.y*k)}
- if(di.nf>.05&&!(SIM&&K<=.25)){for(const w of part)if(vin(w.x,w.y,10)&&FIRES.has(w.c))pbPut(0,w.c,di.nf*Math.max(w.l/w.m,0),w.x,w.y,w.s);pbFlush();
+ if(di.nf>.05&&simT()>0){for(const w of part)if(vin(w.x,w.y,10)&&FIRES.has(w.c))pbPut(0,w.c,di.nf*Math.max(w.l/w.m,0),w.x,w.y,w.s);pbFlush();
   g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;for(const s of ships){if(s.sink||!s.vis||!vin(s.x,s.y,SH[s.t].L))continue;const S=SH[s.t],c=cos(s.h),m=sin(s.h);g.fillStyle=s.e?'#ff5252':'#ffe9a0';
-   const lt=(f,l,col,r,a)=>{const x=s.x+c*f-m*l,y=s.y+m*f+c*l,d=Math.max(22*r,14/K),p=Math.max(2.6*r,2.4/K);g.globalAlpha=di.nf*(a||1);g.drawImage(glow(col),x-d/2,y-d/2,d,d);g.fillStyle=col;g.fillRect(x-p/2,y-p/2,p,p)},w=S.w*.5,L=S.L,n=Math.max(2,L/30|0);
+   const lt=(f,l,col,r,a)=>{const x=s.x+c*f-m*l,y=s.y+m*f+c*l,d=Math.max(22*r,14/K),p=Math.max(2.6*r,2.4/K);g.globalAlpha=di.nf*(a||1)*simT();g.drawImage(glow(col),x-d/2,y-d/2,d,d);g.fillStyle=col;g.fillRect(x-p/2,y-p/2,p,p)},w=S.w*.5,L=S.L,n=Math.max(2,L/30|0);
    if(K<.2)lt(0,0,'#ffd98a',2);else{lt(0,0,'#ffffff',1);lt(-L*.5,0,'#fff3c0',1);lt(L*.3,-w,'#ff3b3b',1);lt(L*.3,w,'#3bff6a',1);for(let i=0;i<n;i++)lt(-L*.3+L*.55*i/Math.max(1,n-1),0,'#ffd98a',.8,.6)}}
   for(const p of planes){if(!p.vis||p.dying||!vin(p.x,p.y,30))continue;const sc=PL[p.k].sc,px=-sin(p.a)*4*sc,py=cos(p.a)*4*sc;g.globalAlpha=di.nf*.95;
    if(p.e){g.fillStyle='#ff5252';g.fillRect(p.x-cos(p.a)*3-.6,p.y-sin(p.a)*3-.6,2.8,2.8)}else{g.fillStyle='#66ff7a';g.fillRect(p.x-px-.6,p.y-py-.6,2.8,2.8);g.fillStyle='#ff5252';g.fillRect(p.x+px-.6,p.y+py-.6,2.8,2.8)}}
@@ -2774,7 +2780,7 @@ function lblImg(k,t){const im=IM(k),ok=im.complete&&im.naturalWidth>0,S=Math.max
 let last=performance.now(),nextF=0,fAvg=16.7,fSlow=0,fChk=0,AUTO_RES=true,uT=0,dT0=0,dAcc=0,mmT=0;
 // Giữ nhịp ~60 khung/giây dù màn hình 90/120/144Hz (đỡ nóng máy); nếu máy yếu kéo dài thì tự hạ độ phân giải canvas từng nấc (đặt AUTO_RES=false để tắt)
 function loop(n){if(n<nextF-2){requestAnimationFrame(loop);return}nextF+=1000/60;if(nextF<n)nextF=n;const iv=n-last;
- if(AUTO_RES&&iv<200&&!document.hidden){fAvg+=(iv-fAvg)*.04;if(n-fChk>2000){fChk=n;PMX=fAvg>26?450:fAvg>21?650:900;if(fAvg>30&&DPRMAX>2&&(devicePixelRatio||1)>1){if(++fSlow>=2){fSlow=0;DPRMAX=Math.max(2,DPRMAX-.25);size();fAvg=16.7}}else fSlow=0}}
+ if(AUTO_RES&&iv<200&&!document.hidden){fAvg+=(iv-fAvg)*.04;if(n-fChk>2000){fChk=n;PMX=fAvg>26?450:fAvg>21?650:900;if(fAvg>30&&!ZB&&DPRMAX>2&&(devicePixelRatio||1)>1){if(++fSlow>=2){fSlow=0;DPRMAX=Math.max(2,DPRMAX-.25);size();fAvg=16.7}}else fSlow=0}}
  const dt=cl(iv/1000,.001,.05);last=n;commTick(dt);wheelRet(dt);if(document.body.classList.contains('helm')&&(shop||state!='play'))setHelm(false);helmUpd();if(shop&&n-rT>800&&document.activeElement.id!='nmi'&&!shopBusy()){rT=n;renderShop()}
  if(state=='play'){if(!warmed){warmed=1;warmShop()}if(!TUTP){step(dt);fxs(dt)}if((msgT-=dt)<0&&$('msg').firstChild)$('msg').textContent='';if(TUTM)tutTick()}
  dAcc+=dt;if(state=='play'&&!shop||n-dT0>50){dT0=n;draw(dAcc);dAcc=0}if(n-hT>250){hT=n;const d=(8+T/HR)/24|0,x=`<div class="ch" style="flex:1">🕒 <b>${clock(dayInfo(T).h)}</b><span>${phaseName(dayInfo(T).h)}, ${WEA().n.toLowerCase()}</span></div><div class="ch">📅 <b>${d+1}</b></div><div class="ch y">⭐ <b>${pts|0}</b></div><div class="ch">🚢 <b>${mine().filter(s=>!s.sup).length}</b></div><div class="ch">🛩 <b>${carriers().reduce((m,h)=>m+total(h),0)}</b></div>`;if($('tx')._h!==x){$('tx')._h=x;$('tx').innerHTML=E(x)}barsUpd()}
@@ -2808,7 +2814,7 @@ mp.onpointerdown=e=>{if(state!='play')return;e.preventDefault();
  const r=mp.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;if(hyp(dx,dy)>r.width/2)return;
  const s=MR/(r.width*84/180),x=me.x+dx*s,y=me.y+dy*s,t=closest(ships.filter(q=>q.e&&!q.sink&&(q.vis||(q.blip&&radSw(q.x,q.y)>.15))),{x,y},110);
  send(t?t.x:x,t?t.y:y);radOpen(false)};
-const ptr=new Map();let tap=null;const zm=f=>zoom=(SIM&&(SIM.fol<0&&(SIM.fol=0)),cl(zoom*f,SIM?.02:.25,12));
+const ptr=new Map();let tap=null;const zm=f=>{if(SIM&&SIM.fol<0)SIM.fol=0;ZT=cl((ZT&&zoom===ZL?ZT:zoom)*f,SIM?.02:.25,12);ZL=zoom};
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});tap=ptr.size==1?{m:0}:null};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
  if(ptr.size==1){if(tap)tap.m+=Math.abs(dx)+Math.abs(dy);if(!tap||tap.m>10){if(SIM)SIM.fol=0;pan.x-=dx/K;pan.y-=dy/K}}
@@ -2816,7 +2822,7 @@ cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.client
  p.x=e.clientX;p.y=e.clientY};
 cv.onpointerup=e=>{ptr.delete(e.pointerId);if(tap&&tap.m<=10&&state=='play'&&!SIM){const x=cam.x+(e.clientX-W/2)/K,y=cam.y+(e.clientY-H/2)/K,q=closest(mine().filter(s=>!s.sup),{x,y},Math.max(28,30/K));if(q){shop={v:'ship',s:q};renderShop()}else if(shop){shop=false;renderShop()}else send(x,y)}tap=null};
 cv.onpointercancel=e=>{ptr.delete(e.pointerId);tap=null};
-cv.addEventListener('wheel',e=>{e.preventDefault();zm(e.deltaY<0?1.15:1/1.15)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();zm(Math.exp(-cl(e.deltaY*(e.deltaMode?33:1),-100,100)*.0014))},{passive:false});
 var MEM={};
 // ===== TRÒ CHUYỆN VÀ MẸO NHỮNG NGÀY YÊN BÌNH =====
 // ===== LƯU TIẾN TRÌNH: ván gần nhất và ván trước =====
@@ -3089,9 +3095,9 @@ function simPatrol(n,M,dt,th){const own=ships.filter(s=>s.e==n&&!s.sink&&!s.sup)
  for(const s of own){if(s.go&&hyp(s.go.x-s.x,s.go.y-s.y)>40)continue;const r=M.r+(s==c?0:(s.u%5-2)*120);s.go={x:cos(a)*r,y:sin(a)*r}}}
 function simRoutes(){const z=g.getTransform().a;g.strokeStyle='#fff';g.globalAlpha=.5;g.lineWidth=2*dpr/z;g.setLineDash([12*dpr/z,10*dpr/z]);g.beginPath();g.arc(0,0,vungR(),0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;for(const n in SIM.team){const M=SIM.team[n],c=M.lead;if(c.sink)continue;g.strokeStyle=MAU[n];g.lineWidth=2.5*dpr/z;g.globalAlpha=.65;g.beginPath();for(const[x,y]of M.trail)g.lineTo(x,y);g.lineTo(c.x,c.y);g.stroke();
  if(M.pat){const a=Math.atan2(c.y,c.x);g.setLineDash([8*dpr/z,7*dpr/z]);g.beginPath();g.arc(0,0,M.r,a,a+1.5);g.stroke();g.setLineDash([])}g.globalAlpha=1}}
-function simMarks(){const z=g.getTransform().a;if(z>.25*dpr)return;const d=3*dpr/z,r=13*dpr/z;for(const p of planes)if(!p.dying){g.fillStyle=MAU[p.e];g.fillRect(p.x-d/2,p.y-d/2,d,d)}
+function simMarks(){const z=g.getTransform().a,al=1-cl(simT()/.7,0,1);if(al<=0)return;g.globalAlpha=al;const d=3*dpr/z,r=13*dpr/z;for(const p of planes)if(!p.dying){g.fillStyle=MAU[p.e];g.fillRect(p.x-d/2,p.y-d/2,d,d)}
  for(const q of ships){if(q.sink||!q.vis||!vin(q.x,q.y,20))continue;g.beginPath();g.arc(q.x,q.y,(q.t=='cv'?5.5:4)*dpr/z,0,7);g.fillStyle=MAU[q.e];g.fill();g.lineWidth=dpr/z;g.strokeStyle='#000a';g.stroke()}
- g.imageSmoothingEnabled=true;for(const n in SIM.team){const M=SIM.team[n],c=M.lead;if(!c.sink)g.drawImage(M.img,c.x-r,c.y-r,2*r,2*r)}g.imageSmoothingEnabled=false}
+ g.imageSmoothingEnabled=true;for(const n in SIM.team){const M=SIM.team[n],c=M.lead;if(!c.sink)g.drawImage(M.img,c.x-r,c.y-r,2*r,2*r)}g.imageSmoothingEnabled=false;g.globalAlpha=1}
 function simRing(s){g.strokeStyle=MAU[s.e];g.lineWidth=2/g.getTransform().a;g.beginPath();g.arc(s.x,s.y,SH[s.t].L*.6,0,7);g.stroke()}
 $('st').onclick=simMenu;
 </script><script>{let y=0;const m=document.getElementById('shop');m.addEventListener('scroll',e=>{if(e.target.className=='pg')y=e.target.scrollTop},true);new MutationObserver(()=>{const p=m.querySelector('.shx>div>.pg');if(p)p.scrollTop=y}).observe(m,{childList:true,subtree:true})}</script>
