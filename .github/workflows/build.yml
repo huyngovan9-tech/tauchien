@@ -13,6 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Khoá ký cố định (cài đè bản mới không mất dữ liệu)
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            git config user.name github-actions
+            git config user.email github-actions@github.com
+            git add -f debug.keystore
+            git commit -m "Thêm khoá ký cố định"
+            git push
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -23,7 +33,7 @@ jobs:
       - name: Chuẩn bị project
         run: |
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
           npm install --no-save javascript-obfuscator@4 puppeteer@23
           mkdir -p www
           node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: 'www'}))"
@@ -61,7 +71,11 @@ jobs:
           EOF
           node obfuscate.js
       - name: Chép thư mục ai/
-        run: cp -r ai www/
+        run: |
+          cp -r ai www/
+          for f in $(grep -o 'src="ai/[^"]*"' index.html | cut -d'"' -f2); do
+            test -f "www/$f" || { echo "Thiếu file $f"; exit 1; }
+          done
       - name: Kiểm tra game sau khi làm rối (tự động, bằng trình duyệt headless)
         run: |
           cat > check.js <<'EOF'
@@ -88,8 +102,18 @@ jobs:
             const hubSetOk = await page.evaluate(() => typeof window.hubSet === 'function');
             if (!hubSetOk) errors.push('window.hubSet bi mat hoac sai kieu sau khi lam roi.');
 
-            const loiAI = await page.evaluate(() => napPhe());
-            loiAI.forEach(e => errors.push('File AI loi: ' + e));
+            const soAI = await page.evaluate(() => { napPhe(); return Object.keys(ARENA.p).length; });
+            if (soAI < 6) errors.push('Chi nap duoc ' + soAI + '/6 AI.');
+
+            // Cho ca 6 AI danh thu 30 giay de bat loi trong file ai/
+            const loiSim = await page.evaluate(() => {
+              for (const n in ARENA.p) MAU[n] = '#fff';
+              simStart(Object.keys(ARENA.p).map(Number));
+              SIM.spd = 0;
+              for (let i = 0; i < 300; i++) simStep(0.1);
+              return [...new Set(SIM.log.filter(l => /Lỗi/.test(l.m)).map(l => ARENA.p[l.n].ten + ': ' + l.m))];
+            });
+            loiSim.forEach(e => errors.push('File AI loi: ' + e));
             await new Promise(r => setTimeout(r, 3000));
 
             await browser.close();
@@ -107,6 +131,22 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Gắn khoá ký và số phiên bản
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file('../../debug.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          }
+          EOF
+          sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
       - name: Bật toàn màn hình (ẩn thanh giờ/pin của điện thoại)
         run: |
           DIR=android/app/src/main/java/$(echo "$APP_ID" | tr . /)
